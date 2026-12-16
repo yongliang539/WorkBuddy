@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WorkBuddy 应用分类主页</title>
+  <meta name="description" content="WorkBuddy 生成应用、工具与成果的分类归档主页。" />
+  <link rel="stylesheet" href="./assets/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-mark">WB</span>
+        <span>WorkBuddy 应用主页</span>
+      </div>
+      <nav class="nav">
+        <a href="#categories">应用分类</a>
+        <a href="#howto">如何添加</a>
+        <a href="#repo">仓库说明</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero container">
+      <h1>WorkBuddy 应用分类主页</h1>
+      <p id="subtitle">把 WorkBuddy 生成的应用、工具与成果集中归档，按用途快速查找。</p>
+      <div class="hero-actions">
+        <a class="button primary" href="#categories">浏览分类</a>
+        <a class="button" href="https://github.com/yongliang539/WorkBuddy" target="_blank" rel="noopener">查看 GitHub 仓库</a>
+      </div>
+      <div class="stats" id="stats"></div>
+    </section>
+
+    <section class="container" id="categories">
+      <div class="toolbar">
+        <h2>应用分类</h2>
+        <input id="search" type="search" placeholder="搜索分类、示例或应用名称" aria-label="搜索应用分类" />
+      </div>
+      <p class="empty" id="note"></p>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <section class="container" id="howto">
+      <div class="toolbar"><h2>如何添加应用</h2></div>
+      <div class="card">
+        <p>编辑仓库中的 <code>apps.json</code>，找到对应分类，把应用对象加入 <code>apps</code> 数组：</p>
+        <pre><code>{
+  "title": "应用名称",
+  "description": "应用用途说明",
+  "url": "https://example.com",
+  "tags": ["标签一", "标签二"]
+}</code></pre>
+        <p class="empty">保存并提交后，首页会自动更新分类数量和应用列表。详细说明见 docs/ADD_APP.md。</p>
+      </div>
+    </section>
+
+    <section class="container" id="repo">
+      <div class="toolbar"><h2>仓库说明</h2></div>
+      <div class="card">
+        <p>本仓库用于集中存放 WorkBuddy 生成应用的分类目录与展示主页。若启用 GitHub Pages，可将本仓库作为静态主页访问。</p>
+        <p class="empty">当前仓库：yongliang539/WorkBuddy。页面数据来自 apps.json，离线预览时会使用内置示例分类。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">WorkBuddy 应用分类主页 · 由 WorkBuddy 生成并维护</div>
+  </footer>
+
+  <script>
+    const FALLBACK_DATA = {
+      site: {
+        title: "WorkBuddy 应用分类主页",
+        subtitle: "把 WorkBuddy 生成的应用、工具与成果集中归档，按用途快速查找。",
+        owner: "yongliang539",
+        repository: "WorkBuddy",
+        updatedAt: "2026-12-16"
+      },
+      categories: [
+        { id: "web", name: "网站与展示页", code: "WEB", description: "用自然语言生成可直接预览或发布的网页，适合展示、介绍与传播。", examples: ["个人主页", "企业官网", "活动落地页", "作品集", "静态展示页"], apps: [] },
+        { id: "data", name: "数据应用与看板", code: "DATA", description: "把表格、CSV 或业务数据变成可交互的看板、工作台和跟踪器。", examples: ["数据看板", "工作台", "收集表", "进度跟踪器", "报表页面"], apps: [] },
+        { id: "miniapp", name: "微信小程序", code: "MINI", description: "生成、预览并管理微信小程序，可按需接入数据库、登录与文件存储。", examples: ["工具类小程序", "内容展示小程序", "表单小程序", "轻量电商小程序"], apps: [] },
+        { id: "document", name: "文档与知识成果", code: "DOC", description: "生成 Word、PPT、思维导图、研究报告和知识库页面等结构化成果。", examples: ["研究报告", "Word 文档", "PPT 演示", "思维导图", "知识库页面"], apps: [] },
+        { id: "automation", name: "效率与自动化", code: "AUTO", description: "围绕日常办公、项目协作和连接器能力搭建流程化工具。", examples: ["待办提醒", "日报周报", "审批流", "连接器自动化", "批量处理脚本"], apps: [] },
+        { id: "creative", name: "创意与多媒体", code: "CRE", description: "生成图片、视频、3D 模型和视觉化内容，用于传播与展示。", examples: ["海报", "配图", "短视频", "3D 模型", "视觉化页面"], apps: [] },
+        { id: "industry", name: "行业解决方案", code: "IND", description: "面向具体业务场景组合多种能力，形成可复用的解决方案。", examples: ["志愿填报工具", "部门管理指引", "教育工具", "金融分析页面", "内容运营工具"], apps: [] },
+        { id: "agent", name: "智能助手与数字员工", code: "AI", description: "配置专家、技能和数字员工，让 WorkBuddy 按特定角色和流程持续工作。", examples: ["领域专家", "数字员工", "智能问答", "自动巡检助手", "内容生成助手"], apps: [] }
+      ],
+      note: "本次未从当前工作区、资料库或历史对话中检索到可确认的已发布应用链接，因此先建立分类目录。新增应用请编辑 apps.json 中对应分类的 apps 数组。"
+    };
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, function (char) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
+      });
+    }
+
+    function render(data) {
+      const categories = Array.isArray(data.categories) ? data.categories : [];
+      const appCount = categories.reduce((sum, item) => sum + (Array.isArray(item.apps) ? item.apps.length : 0), 0);
+      const exampleCount = categories.reduce((sum, item) => sum + (Array.isArray(item.examples) ? item.examples.length : 0), 0);
+
+      document.getElementById("subtitle").textContent = data.site?.subtitle || FALLBACK_DATA.site.subtitle;
+      document.getElementById("note").textContent = data.note || "暂无应用条目，分类已预置。";
+
+      document.getElementById("stats").innerHTML = [
+        ["分类数量", categories.length],
+        ["已登记应用", appCount],
+        ["覆盖场景", exampleCount]
+      ].map(([label, value]) => `<div class="stat"><strong>${escapeHtml(value)}</strong><span>${escapeHtml(label)}</span></div>`).join("");
+
+      const keyword = document.getElementById("search").value.trim().toLowerCase();
+      const filtered = categories.filter(function (category) {
+        const haystack = [category.name, category.description, ...(category.examples || []), ...(category.apps || []).map(app => app.title)]
+          .join(" ").toLowerCase();
+        return !keyword || haystack.includes(keyword);
+      });
+
+      document.getElementById("grid").innerHTML = filtered.map(function (category) {
+        const tags = (category.examples || []).map(example => `<span class="tag">${escapeHtml(example)}</span>`).join("");
+        const apps = (category.apps || []).map(function (app) {
+          const title = app.url
+            ? `<a href="${escapeHtml(app.url)}" target="_blank" rel="noopener">${escapeHtml(app.title)}</a>`
+            : escapeHtml(app.title);
+          return `<div class="app-item"><span>${title}</span><small>${escapeHtml(app.description || "")}</small></div>`;
+        }).join("");
+        const appBlock = apps
+          ? `<div class="app-list">${apps}</div>`
+          : `<div class="empty">暂无已登记应用。该分类已预置 ${escapeHtml((category.examples || []).length)} 个常见场景。</div>`;
+        return `<article class="card">
+          <div class="card-head">
+            <span class="card-code">${escapeHtml(category.code || category.name.slice(0, 2))}</span>
+            <h3>${escapeHtml(category.name)}</h3>
+          </div>
+          <p>${escapeHtml(category.description || "")}</p>
+          <div class="tags">${tags}</div>
+          ${appBlock}
+        </article>`;
+      }).join("");
+    }
+
+    document.getElementById("search").addEventListener("input", function () {
+      render(window.__workbuddyData || FALLBACK_DATA);
+    });
+
+    fetch("./apps.json")
+      .then(function (response) {
+        if (!response.ok) throw new Error("apps.json 加载失败");
+        return response.json();
+      })
+      .then(function (data) {
+        window.__workbuddyData = data;
+        render(data);
+      })
+      .catch(function () {
+        window.__workbuddyData = FALLBACK_DATA;
+        render(FALLBACK_DATA);
+      });
+  </script>
+</body>
+</html>
