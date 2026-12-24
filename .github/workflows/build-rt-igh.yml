@@ -22,7 +22,7 @@ jobs:
         run: |
           sudo apt-get install -y --no-install-recommends \
             gcc-aarch64-linux-gnu flex bison libssl-dev libelf-dev bc \
-            autoconf automake libtool pkg-config m4 zstd
+            autoconf automake libtool pkg-config m4 zstd kmod
 
       - name: Fetch Toybrick RT kernel source (sparse)
         run: |
@@ -58,6 +58,7 @@ jobs:
           make ARCH=arm64 olddefconfig
           echo '=== KEY CONFIG ==='
           grep -E 'CONFIG_PREEMPT_RT|CONFIG_HZ_1000|CONFIG_NO_HZ_FULL|CONFIG_RCU_NOCB_CPU|CONFIG_STMMAC_ETH|CONFIG_DWMAC_ROCKCHIP' .config || true
+          grep -E 'CONFIG_PREEMPT_RT|CONFIG_HZ_1000|CONFIG_NO_HZ_FULL|CONFIG_RCU_NOCB_CPU' .config > "$GITHUB_WORKSPACE/kernel-config.txt" || true
 
       - name: Build kernel Image, modules and DTB
         shell: bash
@@ -65,9 +66,10 @@ jobs:
           set -o pipefail
           KDIR=sdk/kernel/linux-5.10-rt
           cd "$KDIR"
+          # In 5.10 kbuild, %.dtb is relative to arch/arm64/boot/dts/
           make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- KCFLAGS="-Wno-error" \
             -j"$(nproc)" Image modules \
-            arch/arm64/boot/dts/rockchip/rk3588-toybrick-x0-linux.dtb 2>&1 | tee "$GITHUB_WORKSPACE/kernel-build.log"
+            rockchip/rk3588-toybrick-x0-linux.dtb 2>&1 | tee "$GITHUB_WORKSPACE/kernel-build.log"
           make ARCH=arm64 kernelrelease | tee "$GITHUB_WORKSPACE/kernelrelease.txt"
           mkdir -p "$GITHUB_WORKSPACE/stage"
           make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
@@ -124,6 +126,10 @@ jobs:
           {
             echo '=== BUILD DIAGNOSTICS ==='
             echo "date: $(date -u)"
+            echo '=== KEY CONFIG ==='
+            cat kernel-config.txt 2>/dev/null || echo '(no kernel-config.txt)'
+            echo '=== KERNEL RELEASE ==='
+            cat kernelrelease.txt 2>/dev/null || echo '(no kernelrelease.txt)'
             echo '=== KERNEL BUILD LOG (tail 200) ==='
             tail -n 200 kernel-build.log 2>/dev/null || echo '(no kernel-build.log)'
           } > build-diag.txt
