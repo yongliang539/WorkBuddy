@@ -21,7 +21,8 @@ jobs:
       - name: Install minimal build dependencies
         run: |
           sudo apt-get install -y --no-install-recommends \
-            gcc-aarch64-linux-gnu flex bison libssl-dev libelf-dev bc \
+            gcc-aarch64-linux-gnu libc6-dev-arm64-cross \
+            flex bison libssl-dev libelf-dev bc \
             autoconf automake libtool pkg-config m4 zstd kmod
 
       - name: Fetch Toybrick RT kernel source (sparse)
