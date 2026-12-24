@@ -1,0 +1,108 @@
+name: Build RK3588 PREEMPT_RT + IgH EtherCAT
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: rk3588-ethercat-build
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq build-essential gcc-aarch64-linux-gnu g++-aarch64-linux-gnu \
+            flex bison libssl-dev libelf-dev libncurses-dev bc xz-utils zstd \
+            genext2fs e2fsprogs autoconf automake libtool pkg-config m4 git rsync \
+            device-tree-compiler libarchive-tools
+
+      - name: Fetch Toybrick RT kernel source
+        run: |
+          git clone --depth=1 https://github.com/ShaolinDeng/edge.git sdk
+          KDIR=sdk/kernel/linux-5.10-rt
+          test -f "$KDIR/arch/arm64/boot/dts/rockchip/rk3588-toybrick-x0-linux.dts"
+          head -5 "$KDIR/Makefile"
+
+      - name: Configure PREEMPT_RT kernel
+        run: |
+          set -e
+          KDIR=sdk/kernel/linux-5.10-rt
+          cd "$KDIR"
+          make ARCH=arm64 rockchip_linux_defconfig
+          scripts/kconfig/merge_config.sh -m .config \
+            arch/arm64/configs/rk3588_edge.config \
+            arch/arm64/configs/rk3588_toybrick.config \
+            arch/arm64/configs/rockchip_rt.config
+          cat > /tmp/ethercat-rt.fragment <<'EOF'
+          CONFIG_PREEMPT_RT=y
+          CONFIG_HIGH_RES_TIMERS=y
+          CONFIG_HZ_1000=y
+          CONFIG_NO_HZ_FULL=y
+          CONFIG_RCU_NOCB_CPU=y
+          CONFIG_IKCONFIG_PROC=y
+          CONFIG_NET_SCHED=y
+          CONFIG_PACKET=y
+          EOF
+          sed -i 's/^          //' /tmp/ethercat-rt.fragment
+          scripts/kconfig/merge_config.sh -m .config /tmp/ethercat-rt.fragment || true
+          make ARCH=arm64 olddefconfig
+          echo '=== KEY CONFIG ==='
+          grep -E 'CONFIG_PREEMPT_RT|CONFIG_HZ_1000|CONFIG_NO_HZ_FULL|CONFIG_RCU_NOCB_CPU|CONFIG_STMMAC_ETH|CONFIG_DWMAC_ROCKCHIP' .config || true
+
+      - name: Build kernel Image, modules and DTB
+        run: |
+          set -e
+          KDIR=sdk/kernel/linux-5.10-rt
+          cd "$KDIR"
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- -j"$(nproc)" Image modules dtbs
+          make ARCH=arm64 kernelrelease | tee "$GITHUB_WORKSPACE/kernelrelease.txt"
+          mkdir -p "$GITHUB_WORKSPACE/stage"
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            INSTALL_MOD_PATH="$GITHUB_WORKSPACE/stage" INSTALL_MOD_STRIP=1 modules_install
+          cp arch/arm64/boot/Image "$GITHUB_WORKSPACE/stage/Image"
+          cp arch/arm64/boot/dts/rockchip/rk3588-toybrick-x0-linux.dtb "$GITHUB_WORKSPACE/stage/toybrick.dtb"
+          ls -lh "$GITHUB_WORKSPACE/stage/Image" "$GITHUB_WORKSPACE/stage/toybrick.dtb"
+
+      - name: Build IgH EtherCAT Master
+        run: |
+          set -e
+          KDIR="$GITHUB_WORKSPACE/sdk/kernel/linux-5.10-rt"
+          git clone --depth=1 https://github.com/z727257758/ethercat_igh.git ethercat
+          cd ethercat
+          ./bootstrap
+          ./configure --host=aarch64-linux-gnu \
+            --with-linux-dir="$KDIR" \
+            --enable-generic=yes --enable-8139too=no --enable-stmmac=no \
+            --prefix=/usr --sysconfdir=/etc --localstatedir=/var \
+            --with-systemdsystemunitdir=/lib/systemd/system
+          make -j"$(nproc)" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu-
+          make install DESTDIR="$GITHUB_WORKSPACE/stage"
+          make -C "$KDIR" M="$PWD/master" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- modules
+          make -C "$KDIR" M="$PWD/devices" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- modules
+          KREL=$(cat "$GITHUB_WORKSPACE/kernelrelease.txt")
+          MODDIR="$GITHUB_WORKSPACE/stage/lib/modules/$KREL/kernel/drivers/ethercat"
+          mkdir -p "$MODDIR"
+          cp master/ec_master.ko devices/ec_generic.ko "$MODDIR/"
+          find "$GITHUB_WORKSPACE/stage" -name 'ec_*.ko' -o -name 'ethercat' -o -name 'libethercat*' | sort
+
+      - name: Package and publish
+        run: |
+          set -e
+          cd "$GITHUB_WORKSPACE/stage"
+          tar -cf - . | zstd -T0 -12 -o "$GITHUB_WORKSPACE/rt-igh-stage.tar.zst"
+          ls -lh "$GITHUB_WORKSPACE/rt-igh-stage.tar.zst"
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: rt-igh-stage
+          name: RK3588 PREEMPT_RT + IgH EtherCAT build artifacts
+          files: |
+            rt-igh-stage.tar.zst
+            kernelrelease.txt
+          fail_on_unmatched_files: true
