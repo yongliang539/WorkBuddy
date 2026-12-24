@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   build:
@@ -21,7 +22,7 @@ jobs:
       - name: Install minimal build dependencies
         run: |
           sudo apt-get install -y --no-install-recommends \
-            gcc-aarch64-linux-gnu libc6-dev-arm64-cross \
+            gcc-aarch64-linux-gnu g++-aarch64-linux-gnu libc6-dev-arm64-cross \
             flex bison libssl-dev libelf-dev bc \
             autoconf automake libtool pkg-config m4 zstd kmod
 
@@ -92,12 +93,16 @@ jobs:
           git clone --depth=1 https://github.com/z727257758/ethercat_igh.git ethercat
           cd ethercat
           ./bootstrap
+          # The ethercat CLI is C++; without an explicit CXX, autoconf falls back
+          # to host g++ and produces an x86-64 binary unusable on the ARM64 board.
+          export CC=aarch64-linux-gnu-gcc
+          export CXX=aarch64-linux-gnu-g++
           ./configure --host=aarch64-linux-gnu \
             --with-linux-dir="$KDIR" \
             --enable-generic=yes --enable-8139too=no --enable-stmmac=no \
             --prefix=/usr --sysconfdir=/etc --localstatedir=/var \
             --with-systemdsystemunitdir=/lib/systemd/system
-          make -j"$(nproc)" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu-
+          make -j"$(nproc)"
           make install DESTDIR="$GITHUB_WORKSPACE/stage"
           make -C "$KDIR" M="$PWD/master" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
             LINUX_SYMVERS=Module.symvers modules
@@ -109,6 +114,26 @@ jobs:
           cp master/ec_master.ko devices/ec_generic.ko "$MODDIR/"
           find "$GITHUB_WORKSPACE/stage" \( -name 'ec_*.ko' -o -name 'ethercat' -o -name 'libethercat*' \) | sort
           ) 2>&1 | tee "$GITHUB_WORKSPACE/igh-build.log"
+
+      - name: Verify all userspace and kernel artifacts are AArch64
+        if: success()
+        shell: bash
+        run: |
+          set -e
+          STAGE="$GITHUB_WORKSPACE/stage"
+          KREL=$(cat "$GITHUB_WORKSPACE/kernelrelease.txt")
+          check_arm64() {
+            f="$1"
+            m=$(python3 -c "import struct,sys;b=open(sys.argv[1],'rb').read(20);print(hex(struct.unpack_from('<H',b,18)[0]))" "$f")
+            echo "  $f -> ELF machine $m"
+            [ "$m" = "0xb7" ] || { echo "ERROR: $f is NOT AArch64 (machine $m)"; exit 1; }
+          }
+          LIB=$(find "$STAGE" -name 'libethercat.so.*.*.*' | head -1)
+          check_arm64 "$STAGE/usr/bin/ethercat"
+          check_arm64 "$LIB"
+          check_arm64 "$STAGE/lib/modules/$KREL/kernel/drivers/ethercat/ec_master.ko"
+          check_arm64 "$STAGE/lib/modules/$KREL/kernel/drivers/ethercat/ec_generic.ko"
+          echo 'ALL ARTIFACTS AArch64 OK'
 
       - name: Package and publish
         if: success()
@@ -123,10 +148,19 @@ jobs:
         with:
           tag_name: rt-igh-stage
           name: RK3588 PREEMPT_RT + IgH EtherCAT build artifacts
+          overwrite_files: true
           files: |
             rt-igh-stage.tar.zst
             kernelrelease.txt
           fail_on_unmatched_files: true
+
+      - name: Trigger flash image assembly
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh workflow run build-image.yml --ref rk3588-ethercat-build
+          echo 'Triggered build-image.yml on rk3588-ethercat-build'
 
       - name: Publish build diagnostics
         if: always()
