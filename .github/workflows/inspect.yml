@@ -43,7 +43,7 @@ jobs:
           exec > >(tee -a extract.log) 2>&1
           mkdir -p official
           echo '=== TRY unrar ==='
-          unrar x -o+ -inul TB-RK3588X0.rar official/ && echo 'unrar OK' || echo 'unrar FAILED'
+          unrar x -o+ TB-RK3588X0.rar official/ && echo 'unrar OK' || echo 'unrar FAILED'
           if [ ! -s official/TB-RK3588X0/images/boot_linux.img ]; then
             echo '=== TRY bsdtar ==='
             bsdtar -x -f TB-RK3588X0.rar -C official && echo 'bsdtar OK' || echo 'bsdtar FAILED'
@@ -88,6 +88,7 @@ jobs:
         run: |
           git config user.name 'workbuddy-bot'
           git config user.email 'workbuddy-bot@users.noreply.github.com'
+          git pull --rebase origin rk3588-ethercat-build || true
           git add inspection.txt || true
           git commit -m 'chore: update firmware inspection report' || true
           git push origin rk3588-ethercat-build || true
