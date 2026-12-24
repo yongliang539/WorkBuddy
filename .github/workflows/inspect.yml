@@ -6,9 +6,13 @@ on:
     paths: ['.github/workflows/inspect.yml']
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   inspect:
     runs-on: ubuntu-22.04
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -16,13 +20,26 @@ jobs:
       - name: Install tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq unar file e2fsprogs binutils xz-utils cpio git
+          sudo apt-get install -y -qq unar aria2 file e2fsprogs binutils xz-utils cpio git
       - name: Download official TB-RK3588X0 firmware
+        id: dl
+        shell: bash
         run: |
-          curl -fL --retry 3 -o TB-RK3588X0.rar \
-            'https://console.box.lenovo.com/v2/delivery/dl_router/462aab57f205431d860f7f5fc1c92dd2/?token=&LBC=meta&aid=957121&neid=7681018112&nsid=5314673'
+          URL='https://console.box.lenovo.com/v2/delivery/dl_router/462aab57f205431d860f7f5fc1c92dd2/?token=&LBC=meta&aid=957121&neid=7681018112&nsid=5314673'
+          for attempt in 1 2 3; do
+            echo "=== download attempt $attempt ==="
+            aria2c -x 8 -s 8 -k 1M --min-split-size=1M \
+              --file-allocation=none --continue=true --auto-file-renaming=false \
+              --max-tries=5 --retry-wait=5 --timeout=60 --connect-timeout=30 \
+              -o TB-RK3588X0.rar "$URL" && break
+            echo "aria2 attempt $attempt failed, trying curl resume"
+            curl -fL -C - --retry 5 --retry-all-errors --retry-delay 3 \
+              --connect-timeout 30 --max-time 1800 -o TB-RK3588X0.rar "$URL" && break
+          done
           ls -lh TB-RK3588X0.rar
+          stat -c '%s bytes' TB-RK3588X0.rar
       - name: Extract and inspect
+        shell: bash
         run: |
           mkdir -p official
           unar -D -o official TB-RK3588X0.rar
@@ -34,15 +51,41 @@ jobs:
             echo '=== PARAMETER ==='
             find official -iname 'parameter*.txt' -exec sh -c 'echo "--- $1"; cat "$1"' _ {} \;
             echo '=== KERNEL VERSION STRINGS ==='
-            find official -type f \( -iname 'boot_linux*' -o -iname 'kernel*' -o -iname 'boot.img' \) -exec sh -c 'echo "--- $1"; strings "$1" | grep -m5 "Linux version"' _ {} \;
+            find official -type f \( -iname 'boot_linux*' -o -iname 'kernel*' -o -iname 'boot.img' -o -iname 'resource.img' \) -exec sh -c 'echo "--- $1"; strings "$1" | grep -m5 "Linux version"' _ {} \;
             echo '=== EXTLINUX CONF ==='
             find official -type f -iname 'extlinux.conf' -exec sh -c 'echo "--- $1"; cat "$1"' _ {} \;
           } > inspection.txt 2>&1
           cat inspection.txt
+      - name: Publish diagnostics on failure
+        if: failure()
+        shell: bash
+        run: |
+          {
+            echo '=== DIAGNOSTICS (failure) ==='
+            echo "date: $(date -u)"
+            echo '=== DISK ==='
+            df -h .
+            echo '=== LOCAL FILES ==='
+            ls -lh .
+            echo '=== ARCHIVE INFO ==='
+            file TB-RK3588X0.rar 2>&1 || true
+            echo '=== LINK HEADERS ==='
+            curl -sSI -L --max-time 30 'https://console.box.lenovo.com/l/2n6YIQ' 2>&1 | head -40 || true
+          } >> inspection.txt 2>&1
+          cat inspection.txt
       - name: Commit inspection report
+        if: always()
+        shell: bash
         run: |
           git config user.name 'workbuddy-bot'
           git config user.email 'workbuddy-bot@users.noreply.github.com'
-          git add inspection.txt
-          git commit -m 'chore: add firmware inspection report' || true
-          git push origin rk3588-ethercat-build
+          git add inspection.txt || true
+          git commit -m 'chore: update firmware inspection report' || true
+          git push origin rk3588-ethercat-build || true
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: inspection
+          path: inspection.txt
+          if-no-files-found: ignore
