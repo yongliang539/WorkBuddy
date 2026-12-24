@@ -1,6 +1,9 @@
 name: Assemble TB-RK3588X0 PREEMPT_RT + IgH flash image
 
 on:
+  push:
+    branches: [rk3588-ethercat-build]
+    paths: ['.github/workflows/build-image.yml']
   workflow_dispatch:
 
 permissions:
@@ -200,6 +203,7 @@ jobs:
           Default EtherCAT NIC: eth1 (edit /etc/default/ethercat to change)
           CPU7 is isolated (isolcpus=7 nohz_full=7 rcu_nocbs=7) for RT tasks.
           EOF
+          sed -i 's/^          //' tools/README.txt
           (cd tools && zip -qr "$GITHUB_WORKSPACE/publish/TB-RK3588X0-EtherCAT-RT-tools.zip" .)
           ls -lh publish/
 
