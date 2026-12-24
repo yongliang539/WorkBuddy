@@ -1,0 +1,209 @@
+name: Assemble TB-RK3588X0 PREEMPT_RT + IgH flash image
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  assemble:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: rk3588-ethercat-build
+
+      - name: Install dependencies
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq aria2 unrar libarchive-tools unar \
+            zstd zerofree e2fsprogs genext2fs libc6:i386 file git zip
+
+      - name: Download official TB-RK3588X0 firmware
+        run: |
+          URL='https://console.box.lenovo.com/v2/delivery/dl_router/462aab57f205431d860f7f5fc1c92dd2/?token=&LBC=meta&aid=957121&neid=7681018112&nsid=5314673'
+          for attempt in 1 2 3; do
+            aria2c -x 8 -s 8 -k 1M --min-split-size=1M --file-allocation=none \
+              --continue=true --auto-file-renaming=false --max-tries=5 \
+              --retry-wait=5 --timeout=60 --connect-timeout=30 \
+              -o TB-RK3588X0.rar "$URL" && break
+            curl -fL -C - --retry 5 --retry-all-errors --retry-delay 3 \
+              --connect-timeout 30 --max-time 1800 -o TB-RK3588X0.rar "$URL" && break
+          done
+          ls -lh TB-RK3588X0.rar
+
+      - name: Extract official firmware
+        run: |
+          mkdir -p official
+          unrar x -o+ TB-RK3588X0.rar official/
+          find official/TB-RK3588X0/images -type f -printf '%p %s bytes\n' | sort
+
+      - name: Fetch compiled RT kernel + IgH artifacts
+        run: |
+          curl -fL -o rt-igh-stage.tar.zst \
+            https://github.com/yongliang539/WorkBuddy/releases/download/rt-igh-stage/rt-igh-stage.tar.zst
+          curl -fL -o kernelrelease.txt \
+            https://github.com/yongliang539/WorkBuddy/releases/download/rt-igh-stage/kernelrelease.txt
+          echo "KREL=$(cat kernelrelease.txt)"
+          mkdir -p stage
+          tar --zstd -xf rt-igh-stage.tar.zst -C stage
+
+      - name: Patch boot_linux.img
+        run: |
+          set -e
+          BOOT=official/TB-RK3588X0/images/boot_linux.img
+          sudo mkdir -p /mnt/boot
+          sudo mount -o loop "$BOOT" /mnt/boot
+          echo '=== ORIGINAL extlinux.conf ==='
+          sudo cat /mnt/boot/extlinux/extlinux.conf
+          sudo cp stage/Image /mnt/boot/extlinux/Image
+          sudo cp stage/toybrick.dtb /mnt/boot/extlinux/toybrick.dtb
+          sudo sed -i 's/ append / append isolcpus=7 nohz_full=7 rcu_nocbs=7 /' /mnt/boot/extlinux/extlinux.conf
+          echo '=== NEW extlinux.conf ==='
+          sudo cat /mnt/boot/extlinux/extlinux.conf
+          sync
+          sudo umount /mnt/boot
+          sudo e2fsck -fy "$BOOT"
+
+      - name: Patch rootfs.img with RT modules and IgH EtherCAT
+        run: |
+          set -e
+          KREL=$(cat kernelrelease.txt)
+          ROOTFS=official/TB-RK3588X0/images/rootfs.img
+          sudo mkdir -p /mnt/rootfs
+          sudo mount -o loop "$ROOTFS" /mnt/rootfs
+          sudo rm -rf /mnt/rootfs/lib/modules/*
+          sudo tar --zstd -xf rt-igh-stage.tar.zst -C /mnt/rootfs \
+            --exclude='./Image' --exclude='./toybrick.dtb'
+          sudo depmod -b /mnt/rootfs "$KREL"
+          sudo tee /mnt/rootfs/etc/default/ethercat >/dev/null <<'EOF'
+          # Physical NIC used for EtherCAT (default eth1; change to eth0 if needed)
+          ETH_CAT_DEV=eth1
+          EOF
+          sudo sed -i 's/^          //' /mnt/rootfs/etc/default/ethercat
+          sudo tee /mnt/rootfs/usr/local/sbin/ethercat-rt-start.sh >/dev/null <<'EOF'
+          #!/bin/bash
+          set -e
+          DEV=eth1
+          [ -f /etc/default/ethercat ] && . /etc/default/ethercat
+          DEV=${ETH_CAT_DEV:-eth1}
+          for i in $(seq 1 40); do
+            [ -d /sys/class/net/$DEV ] && break
+            sleep 0.25
+          done
+          if [ ! -d /sys/class/net/$DEV ]; then
+            echo "ethercat-rt: interface $DEV not found" >&2
+            exit 1
+          fi
+          ip link set "$DEV" up
+          MAC=$(cat /sys/class/net/$DEV/address)
+          echo "ethercat-rt: using $DEV ($MAC)"
+          echo "MASTER0_DEVICE=\"$MAC\"" > /etc/ethercat.conf
+          echo "DEVICE_MODULES=\"generic\"" >> /etc/ethercat.conf
+          modprobe ec_master main_devices="$MAC"
+          modprobe ec_generic
+          sleep 1
+          ethercat master || true
+          EOF
+          sudo chmod +x /mnt/rootfs/usr/local/sbin/ethercat-rt-start.sh
+          sudo tee /mnt/rootfs/lib/systemd/system/ethercat-rt.service >/dev/null <<'EOF'
+          [Unit]
+          Description=IgH EtherCAT Master on PREEMPT_RT
+          After=network.target
+          [Service]
+          Type=oneshot
+          RemainAfterExit=yes
+          ExecStart=/usr/local/sbin/ethercat-rt-start.sh
+          [Install]
+          WantedBy=multi-user.target
+          EOF
+          sudo tee /mnt/rootfs/usr/local/sbin/rt-tune.sh >/dev/null <<'EOF'
+          #!/bin/bash
+          for g in $(find /sys/devices/system/cpu -name scaling_governor); do
+            echo performance > "$g" 2>/dev/null || true
+          done
+          sysctl -w kernel.sched_rt_runtime_us=-1 >/dev/null 2>&1 || true
+          EOF
+          sudo chmod +x /mnt/rootfs/usr/local/sbin/rt-tune.sh
+          sudo tee /mnt/rootfs/lib/systemd/system/rt-tune.service >/dev/null <<'EOF'
+          [Unit]
+          Description=RT performance tuning
+          [Service]
+          Type=oneshot
+          RemainAfterExit=yes
+          ExecStart=/usr/local/sbin/rt-tune.sh
+          [Install]
+          WantedBy=multi-user.target
+          EOF
+          sudo tee /mnt/rootfs/etc/udev/rules.d/99-ethercat.rules >/dev/null <<'EOF'
+          KERNEL=="EtherCAT[0-9]*", MODE="0660", GROUP="root"
+          EOF
+          sudo sed -i 's/^          //' /mnt/rootfs/lib/systemd/system/ethercat-rt.service
+          sudo sed -i 's/^          //' /mnt/rootfs/lib/systemd/system/rt-tune.service
+          sudo sed -i 's/^          //' /mnt/rootfs/etc/udev/rules.d/99-ethercat.rules
+          sudo ln -sf /lib/systemd/system/ethercat-rt.service /mnt/rootfs/etc/systemd/system/multi-user.target.wants/ethercat-rt.service
+          sudo ln -sf /lib/systemd/system/rt-tune.service /mnt/rootfs/etc/systemd/system/multi-user.target.wants/rt-tune.service
+          for svc in chrony ntp; do
+            if [ -f "/mnt/rootfs/lib/systemd/system/$svc.service" ]; then
+              sudo ln -sf /dev/null "/mnt/rootfs/etc/systemd/system/$svc.service"
+            fi
+          done
+          sync
+          sudo umount /mnt/rootfs
+          sudo e2fsck -fy "$ROOTFS"
+          sudo zerofree "$ROOTFS" || true
+
+      - name: Build update.img and package deliverables
+        run: |
+          set -e
+          git clone --depth=1 https://github.com/ShaolinDeng/edge.git sdk
+          mkdir -p out publish
+          cp official/TB-RK3588X0/images/{MiniLoaderAll.bin,uboot.img,misc.img,recovery.img,resource.img,parameter.txt,boot_linux.img,rootfs.img} out/
+          cat > out/package-file <<'EOF'
+          package-file package-file
+          parameter parameter.txt
+          bootloader MiniLoaderAll.bin
+          uboot uboot.img
+          misc misc.img
+          boot_linux boot_linux.img
+          recovery recovery.img
+          resource resource.img
+          rootfs rootfs.img
+          EOF
+          sed -i 's/^          //' out/package-file
+          cp sdk/build/bin/afptool sdk/build/bin/rkImageMaker out/
+          (cd out && ./afptool -pack . update.img.tmp && \
+            ./rkImageMaker -rk3588 MiniLoaderAll.bin update.img.tmp update.img -os_type:androidos)
+          zstd -T0 -12 -o publish/TB-RK3588X0-EtherCAT-RT-update.img.zst out/update.img
+          cp out/boot_linux.img publish/boot_linux.img
+          cp out/parameter.txt publish/parameter.txt
+          SIZE=$(stat -c '%s' out/update.img)
+          if [ "$SIZE" -lt 1900000000 ]; then
+            cp out/update.img publish/TB-RK3588X0-EtherCAT-RT-update.img
+          fi
+          mkdir -p tools
+          cp -r official/TB-RK3588X0/RKDevTool_Release tools/
+          cat > tools/README.txt <<'EOF'
+          TB-RK3588X0 PREEMPT_RT + IgH EtherCAT Master
+          ============================================
+          1. Install Windows USB driver: RKDevTool_Release/DriverAssitant/DriverInstall.exe
+          2. Run RKDevTool_Release/RKDevTool.exe
+          3. Put board in Loader mode (hold REC, power on, release REC)
+          4. Select TB-RK3588X0-EtherCAT-RT-update.img (or decompress .zst first)
+          5. Click "Upgrade Firmware" and wait for completion
+          6. Boot and verify: uname -a ; ethercat master ; ethercat slaves
+          Default EtherCAT NIC: eth1 (edit /etc/default/ethercat to change)
+          CPU7 is isolated (isolcpus=7 nohz_full=7 rcu_nocbs=7) for RT tasks.
+          EOF
+          (cd tools && zip -qr "$GITHUB_WORKSPACE/publish/TB-RK3588X0-EtherCAT-RT-tools.zip" .)
+          ls -lh publish/
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: tb-rk3588x0-ethercat-rt
+          name: TB-RK3588X0 PREEMPT_RT + IgH EtherCAT flash image
+          files: publish/*
+          fail_on_unmatched_files: true
