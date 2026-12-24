@@ -159,8 +159,11 @@ jobs:
       - name: Build update.img and package deliverables
         run: |
           set -e
-          git clone --depth=1 https://github.com/ShaolinDeng/edge.git sdk
-          mkdir -p out publish
+          mkdir -p out publish tools
+          curl -fL -o out/afptool https://github.com/ShaolinDeng/edge/raw/main/build/bin/afptool
+          curl -fL -o out/rkImageMaker https://github.com/ShaolinDeng/edge/raw/main/build/bin/rkImageMaker
+          chmod +x out/afptool out/rkImageMaker
+          file out/afptool out/rkImageMaker
           cp official/TB-RK3588X0/images/{MiniLoaderAll.bin,uboot.img,misc.img,recovery.img,resource.img,parameter.txt,boot_linux.img,rootfs.img} out/
           cat > out/package-file <<'EOF'
           package-file package-file
@@ -174,7 +177,6 @@ jobs:
           rootfs rootfs.img
           EOF
           sed -i 's/^          //' out/package-file
-          cp sdk/build/bin/afptool sdk/build/bin/rkImageMaker out/
           (cd out && ./afptool -pack . update.img.tmp && \
             ./rkImageMaker -rk3588 MiniLoaderAll.bin update.img.tmp update.img -os_type:androidos)
           zstd -T0 -12 -o publish/TB-RK3588X0-EtherCAT-RT-update.img.zst out/update.img
@@ -184,7 +186,6 @@ jobs:
           if [ "$SIZE" -lt 1900000000 ]; then
             cp out/update.img publish/TB-RK3588X0-EtherCAT-RT-update.img
           fi
-          mkdir -p tools
           cp -r official/TB-RK3588X0/RKDevTool_Release tools/
           cat > tools/README.txt <<'EOF'
           TB-RK3588X0 PREEMPT_RT + IgH EtherCAT Master
