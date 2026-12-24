@@ -20,9 +20,8 @@ jobs:
       - name: Install tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq unar aria2 file e2fsprogs binutils xz-utils cpio git
+          sudo apt-get install -y -qq unar unrar libarchive-tools aria2 file e2fsprogs binutils xz-utils cpio git
       - name: Download official TB-RK3588X0 firmware
-        id: dl
         shell: bash
         run: |
           URL='https://console.box.lenovo.com/v2/delivery/dl_router/462aab57f205431d860f7f5fc1c92dd2/?token=&LBC=meta&aid=957121&neid=7681018112&nsid=5314673'
@@ -41,11 +40,21 @@ jobs:
       - name: Extract and inspect
         shell: bash
         run: |
+          exec > >(tee -a extract.log) 2>&1
           mkdir -p official
-          unar -D -o official TB-RK3588X0.rar
+          echo '=== TRY unrar ==='
+          unrar x -o+ -inul TB-RK3588X0.rar official/ && echo 'unrar OK' || echo 'unrar FAILED'
+          if [ ! -s official/TB-RK3588X0/images/boot_linux.img ]; then
+            echo '=== TRY bsdtar ==='
+            bsdtar -x -f TB-RK3588X0.rar -C official && echo 'bsdtar OK' || echo 'bsdtar FAILED'
+          fi
+          if [ ! -s official/TB-RK3588X0/images/boot_linux.img ]; then
+            echo '=== TRY unar ==='
+            unar -D -o official TB-RK3588X0.rar && echo 'unar OK' || echo 'unar FAILED'
+          fi
+          echo '=== EXTRACTED FILES ==='
+          find official -type f -printf '%p %s bytes\n' | sort
           {
-            echo '=== FILE LIST ==='
-            find official -type f -printf '%p %s bytes\n' | sort
             echo '=== FILE TYPES ==='
             find official -type f -exec file {} \;
             echo '=== PARAMETER ==='
@@ -63,14 +72,14 @@ jobs:
           {
             echo '=== DIAGNOSTICS (failure) ==='
             echo "date: $(date -u)"
+            echo '=== EXTRACT LOG ==='
+            tail -n 120 extract.log 2>/dev/null || true
             echo '=== DISK ==='
             df -h .
             echo '=== LOCAL FILES ==='
             ls -lh .
             echo '=== ARCHIVE INFO ==='
             file TB-RK3588X0.rar 2>&1 || true
-            echo '=== LINK HEADERS ==='
-            curl -sSI -L --max-time 30 'https://console.box.lenovo.com/l/2n6YIQ' 2>&1 | head -40 || true
           } >> inspection.txt 2>&1
           cat inspection.txt
       - name: Commit inspection report
@@ -87,5 +96,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: inspection
-          path: inspection.txt
+          path: |
+            inspection.txt
+            extract.log
           if-no-files-found: ignore
