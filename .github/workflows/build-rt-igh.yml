@@ -99,8 +99,10 @@ jobs:
             --with-systemdsystemunitdir=/lib/systemd/system
           make -j"$(nproc)" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu-
           make install DESTDIR="$GITHUB_WORKSPACE/stage"
-          make -C "$KDIR" M="$PWD/master" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- modules
-          make -C "$KDIR" M="$PWD/devices" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- modules
+          make -C "$KDIR" M="$PWD/master" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            LINUX_SYMVERS=Module.symvers modules
+          make -C "$KDIR" M="$PWD/devices" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            LINUX_SYMVERS=Module.symvers modules
           KREL=$(cat "$GITHUB_WORKSPACE/kernelrelease.txt")
           MODDIR="$GITHUB_WORKSPACE/stage/lib/modules/$KREL/kernel/drivers/ethercat"
           mkdir -p "$MODDIR"
