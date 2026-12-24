@@ -1,0 +1,48 @@
+name: Inspect TB-RK3588X0 firmware
+
+on:
+  push:
+    branches: [rk3588-ethercat-build]
+    paths: ['.github/workflows/inspect.yml']
+  workflow_dispatch:
+
+jobs:
+  inspect:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: rk3588-ethercat-build
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq unar file e2fsprogs binutils xz-utils cpio git
+      - name: Download official TB-RK3588X0 firmware
+        run: |
+          curl -fL --retry 3 -o TB-RK3588X0.rar \
+            'https://console.box.lenovo.com/v2/delivery/dl_router/462aab57f205431d860f7f5fc1c92dd2/?token=&LBC=meta&aid=957121&neid=7681018112&nsid=5314673'
+          ls -lh TB-RK3588X0.rar
+      - name: Extract and inspect
+        run: |
+          mkdir -p official
+          unar -D -o official TB-RK3588X0.rar
+          {
+            echo '=== FILE LIST ==='
+            find official -type f -printf '%p %s bytes\n' | sort
+            echo '=== FILE TYPES ==='
+            find official -type f -exec file {} \;
+            echo '=== PARAMETER ==='
+            find official -iname 'parameter*.txt' -exec sh -c 'echo "--- $1"; cat "$1"' _ {} \;
+            echo '=== KERNEL VERSION STRINGS ==='
+            find official -type f \( -iname 'boot_linux*' -o -iname 'kernel*' -o -iname 'boot.img' \) -exec sh -c 'echo "--- $1"; strings "$1" | grep -m5 "Linux version"' _ {} \;
+            echo '=== EXTLINUX CONF ==='
+            find official -type f -iname 'extlinux.conf' -exec sh -c 'echo "--- $1"; cat "$1"' _ {} \;
+          } > inspection.txt 2>&1
+          cat inspection.txt
+      - name: Commit inspection report
+        run: |
+          git config user.name 'workbuddy-bot'
+          git config user.email 'workbuddy-bot@users.noreply.github.com'
+          git add inspection.txt
+          git commit -m 'chore: add firmware inspection report' || true
+          git push origin rk3588-ethercat-build
