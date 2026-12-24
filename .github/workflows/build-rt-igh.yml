@@ -12,23 +12,23 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-22.04
-    timeout-minutes: 360
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
         with:
           ref: rk3588-ethercat-build
 
-      - name: Install build dependencies
+      - name: Install minimal build dependencies
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq build-essential gcc-aarch64-linux-gnu g++-aarch64-linux-gnu \
-            flex bison libssl-dev libelf-dev libncurses-dev bc xz-utils zstd \
-            genext2fs e2fsprogs autoconf automake libtool pkg-config m4 git rsync \
-            device-tree-compiler libarchive-tools
+          sudo apt-get install -y --no-install-recommends \
+            gcc-aarch64-linux-gnu flex bison libssl-dev libelf-dev bc \
+            autoconf automake libtool pkg-config m4 zstd
 
-      - name: Fetch Toybrick RT kernel source
+      - name: Fetch Toybrick RT kernel source (sparse)
         run: |
-          git clone --depth=1 https://github.com/ShaolinDeng/edge.git sdk
+          git clone --depth=1 --filter=blob:none --sparse \
+            https://github.com/ShaolinDeng/edge.git sdk
+          (cd sdk && git sparse-checkout set kernel/linux-5.10-rt)
           KDIR=sdk/kernel/linux-5.10-rt
           test -f "$KDIR/arch/arm64/boot/dts/rockchip/rk3588-toybrick-x0-linux.dts"
           head -5 "$KDIR/Makefile"
@@ -99,23 +99,6 @@ jobs:
           cp master/ec_master.ko devices/ec_generic.ko "$MODDIR/"
           find "$GITHUB_WORKSPACE/stage" \( -name 'ec_*.ko' -o -name 'ethercat' -o -name 'libethercat*' \) | sort
 
-      - name: Publish build diagnostics on failure
-        if: failure()
-        shell: bash
-        run: |
-          {
-            echo '=== BUILD DIAGNOSTICS ==='
-            echo "date: $(date -u)"
-            tail -n 200 kernel-build.log 2>/dev/null || true
-          } > build-diag.txt
-          cat build-diag.txt
-          git config user.name 'workbuddy-bot'
-          git config user.email 'workbuddy-bot@users.noreply.github.com'
-          git pull --rebase origin rk3588-ethercat-build || true
-          git add build-diag.txt || true
-          git commit -m 'chore: add kernel build diagnostics' || true
-          git push origin rk3588-ethercat-build || true
-
       - name: Package and publish
         if: success()
         shell: bash
@@ -133,3 +116,21 @@ jobs:
             rt-igh-stage.tar.zst
             kernelrelease.txt
           fail_on_unmatched_files: true
+
+      - name: Publish build diagnostics
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo '=== BUILD DIAGNOSTICS ==='
+            echo "date: $(date -u)"
+            echo '=== KERNEL BUILD LOG (tail 200) ==='
+            tail -n 200 kernel-build.log 2>/dev/null || echo '(no kernel-build.log)'
+          } > build-diag.txt
+          tail -n 40 build-diag.txt
+          git config user.name 'workbuddy-bot'
+          git config user.email 'workbuddy-bot@users.noreply.github.com'
+          git pull --rebase origin rk3588-ethercat-build || true
+          git add build-diag.txt || true
+          git commit -m 'chore: update kernel build diagnostics' || true
+          git push origin rk3588-ethercat-build || true
