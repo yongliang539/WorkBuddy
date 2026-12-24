@@ -1,0 +1,54 @@
+=== DIAGNOSTICS (failure) ===
+date: Thu Dec 24 03:56:21 UTC 2026
+=== DISK ===
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root       146G   62G   84G  43% /
+=== LOCAL FILES ===
+total 1.4G
+-rw-r--r-- 1 runner runner 1.4G Dec 24 03:56 TB-RK3588X0.rar
+-rw-r--r-- 1 runner runner  187 Dec 24 03:56 inspection.txt
+drwxr-xr-x 3 runner runner 4.0K Dec 24 03:56 official
+drwxr-xr-x 3 runner runner 4.0K Dec 24 03:54 site
+=== ARCHIVE INFO ===
+TB-RK3588X0.rar: RAR archive data, v5
+=== LINK HEADERS ===
+HTTP/2 302 
+server: volc-dcdn
+content-type: application/json;charset=utf-8
+content-length: 0
+location: https://meta.box.lenovo.com/link/view/462aab57f205431d860f7f5fc1c92dd2
+date: Thu, 24 Dec 2026 03:56:22 GMT
+strict-transport-security: max-age=86400; includeSubDomains; preload;
+content-security-policy: object-src 'none';
+alt-svc: h3=":443"; ma=3600
+alternate-protocol: quic:443
+via: n172-108-224.bdcdn-szmp04-phy.ToB,n62-197-100.bdcdn-CN-HK-HKG3-CROSS.ToB,n023-236-123-003.bdcdn-usiad.ToB
+x-request-ip: 51.8.190.80
+x-tt-trace-tag: id=5
+x-dsa-trace-id: 17980845825508cb2cedd88386abd511016ab4e2bd
+x-dsa-origin-status: 302
+server-timing: cdn-cache;desc=MISS,   origin;dur=52, edge;dur=215, cdn-cache;desc=MISS, cdn-cache;desc=MISS
+
+HTTP/2 200 
+server: volc-dcdn
+content-type: text/html;Charset=utf-8;charset=UTF-8
+date: Thu, 24 Dec 2026 03:56:23 GMT
+p3p: CP="CURa ADMa DEVa PSAo PSDo OUR BUS UNI PUR INT DEM STA PRE COM NAV OTC NOI DSP COR"
+cache-control: no-Cache
+x-powered-by: ASP.NET
+set-cookie: X-LENOVO-SESS-ID=4vcfeepiu0ncuhdckaeq1e82k3; path=/; domain=box.lenovo.com
+set-cookie: language=deleted; expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0; path=/
+set-cookie: language=zh; expires=Fri, 25 Dec 2026 03:56:23 GMT; Max-Age=86400; path=/; domain=.box.lenovo.com
+set-cookie: language=zh; expires=Fri, 25 Dec 2026 03:56:23 GMT; Max-Age=86400; path=/; domain=.box.lenovo.com; secure; SameSite=None
+browser: else
+x-hit: meta-web-deployment-5bc7f5bbb9-fzz9w
+x-hit: nginx-ingress-controller-54894c5bc6-wlj4r
+access-control-allow-origin: *
+strict-transport-security: max-age=86400; includeSubDomains; preload;
+content-security-policy: object-src 'none';
+alt-svc: h3=":443"; ma=3600
+alternate-protocol: quic:443
+via: n172-108-224.bdcdn-szmp04-phy.ToB,n62-196-081.bdcdn-CN-HK-HKG3-CROSS.ToB,n023-236-123-003.bdcdn-usiad.ToB
+x-request-ip: 51.8.190.80
+x-tt-trace-tag: id=5
+x-dsa-trace-id: 17980845830d60ccb60ad3665154d06679ce94a53d
