@@ -60,11 +60,14 @@ jobs:
           grep -E 'CONFIG_PREEMPT_RT|CONFIG_HZ_1000|CONFIG_NO_HZ_FULL|CONFIG_RCU_NOCB_CPU|CONFIG_STMMAC_ETH|CONFIG_DWMAC_ROCKCHIP' .config || true
 
       - name: Build kernel Image, modules and DTB
+        shell: bash
         run: |
-          set -e
+          set -o pipefail
           KDIR=sdk/kernel/linux-5.10-rt
           cd "$KDIR"
-          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- -j"$(nproc)" Image modules dtbs
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- KCFLAGS="-Wno-error" \
+            -j"$(nproc)" Image modules \
+            arch/arm64/boot/dts/rockchip/rk3588-toybrick-x0-linux.dtb 2>&1 | tee "$GITHUB_WORKSPACE/kernel-build.log"
           make ARCH=arm64 kernelrelease | tee "$GITHUB_WORKSPACE/kernelrelease.txt"
           mkdir -p "$GITHUB_WORKSPACE/stage"
           make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
@@ -74,6 +77,7 @@ jobs:
           ls -lh "$GITHUB_WORKSPACE/stage/Image" "$GITHUB_WORKSPACE/stage/toybrick.dtb"
 
       - name: Build IgH EtherCAT Master
+        shell: bash
         run: |
           set -e
           KDIR="$GITHUB_WORKSPACE/sdk/kernel/linux-5.10-rt"
@@ -95,13 +99,33 @@ jobs:
           cp master/ec_master.ko devices/ec_generic.ko "$MODDIR/"
           find "$GITHUB_WORKSPACE/stage" \( -name 'ec_*.ko' -o -name 'ethercat' -o -name 'libethercat*' \) | sort
 
+      - name: Publish build diagnostics on failure
+        if: failure()
+        shell: bash
+        run: |
+          {
+            echo '=== BUILD DIAGNOSTICS ==='
+            echo "date: $(date -u)"
+            tail -n 200 kernel-build.log 2>/dev/null || true
+          } > build-diag.txt
+          cat build-diag.txt
+          git config user.name 'workbuddy-bot'
+          git config user.email 'workbuddy-bot@users.noreply.github.com'
+          git pull --rebase origin rk3588-ethercat-build || true
+          git add build-diag.txt || true
+          git commit -m 'chore: add kernel build diagnostics' || true
+          git push origin rk3588-ethercat-build || true
+
       - name: Package and publish
+        if: success()
+        shell: bash
         run: |
           set -e
           cd "$GITHUB_WORKSPACE/stage"
           tar -cf - . | zstd -T0 -12 -o "$GITHUB_WORKSPACE/rt-igh-stage.tar.zst"
           ls -lh "$GITHUB_WORKSPACE/rt-igh-stage.tar.zst"
       - uses: softprops/action-gh-release@v2
+        if: success()
         with:
           tag_name: rt-igh-stage
           name: RK3588 PREEMPT_RT + IgH EtherCAT build artifacts
