@@ -1,5 +1,6 @@
 === BUILD DIAGNOSTICS ===
-date: Thu Dec 24 04:57:49 UTC 2026
+date: Thu Dec 24 05:01:18 UTC 2026
+=== KERNEL BUILD LOG (tail 200) ===
 arch/arm64/Makefile:44: Detected assembler with broken .inst; disassembly will be unreliable
   SYNC    include/config/auto.conf.cmd
 *
@@ -37,8 +38,8 @@ Error in reading or end of file.
   WRAP    arch/arm64/include/generated/uapi/asm/ipcbuf.h
   WRAP    arch/arm64/include/generated/uapi/asm/msgbuf.h
   WRAP    arch/arm64/include/generated/uapi/asm/poll.h
-  WRAP    arch/arm64/include/generated/uapi/asm/sembuf.h
   WRAP    arch/arm64/include/generated/uapi/asm/resource.h
+  WRAP    arch/arm64/include/generated/uapi/asm/sembuf.h
   WRAP    arch/arm64/include/generated/uapi/asm/shmbuf.h
   WRAP    arch/arm64/include/generated/uapi/asm/siginfo.h
   WRAP    arch/arm64/include/generated/uapi/asm/socket.h
@@ -48,14 +49,11 @@ Error in reading or end of file.
   WRAP    arch/arm64/include/generated/uapi/asm/termbits.h
   WRAP    arch/arm64/include/generated/uapi/asm/termios.h
   WRAP    arch/arm64/include/generated/uapi/asm/types.h
-  HOSTCC  scripts/dtc/dtc.o
-  HOSTCC  scripts/dtc/flattree.o
   UPD     include/config/kernel.release
+  HOSTCC  scripts/dtc/dtc.o
   UPD     include/generated/uapi/linux/version.h
+  HOSTCC  scripts/dtc/flattree.o
   HOSTCC  scripts/dtc/fstree.o
-  HOSTCC  scripts/dtc/data.o
-  HOSTCC  scripts/dtc/livetree.o
-  HOSTCC  scripts/dtc/treesource.o
   WRAP    arch/arm64/include/generated/asm/early_ioremap.h
   WRAP    arch/arm64/include/generated/asm/mcs_spinlock.h
   WRAP    arch/arm64/include/generated/asm/qrwlock.h
@@ -82,8 +80,11 @@ Error in reading or end of file.
   WRAP    arch/arm64/include/generated/asm/trace_clock.h
   WRAP    arch/arm64/include/generated/asm/unaligned.h
   WRAP    arch/arm64/include/generated/asm/vga.h
-  HOSTCC  scripts/dtc/srcpos.o
+  HOSTCC  scripts/dtc/data.o
   UPD     include/generated/utsrelease.h
+  HOSTCC  scripts/dtc/livetree.o
+  HOSTCC  scripts/dtc/treesource.o
+  HOSTCC  scripts/dtc/srcpos.o
   HOSTCC  scripts/dtc/checks.o
   HOSTCC  scripts/dtc/util.o
   LEX     scripts/dtc/dtc-lexer.lex.c
@@ -97,8 +98,8 @@ Error in reading or end of file.
   HOSTCC  scripts/sorttable
 make[1]: *** No rule to make target 'arch/arm64/boot/dts/arch/arm64/boot/dts/rockchip/rk3588-toybrick-x0-linux.dtb'.  Stop.
 make: *** [Makefile:1446: arch/arm64/boot/dts/rockchip/rk3588-toybrick-x0-linux.dtb] Error 2
-make: *** Waiting for unfinished jobs....
   HOSTCC  scripts/asn1_compiler
+make: *** Waiting for unfinished jobs....
   HOSTCC  scripts/extract-cert
 scripts/extract-cert.c: In function ‘display_openssl_errors’:
 scripts/extract-cert.c:46:9: warning: ‘ERR_get_error_line’ is deprecated: Since OpenSSL 3.0 [-Wdeprecated-declarations]
