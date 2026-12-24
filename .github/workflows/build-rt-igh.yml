@@ -81,8 +81,10 @@ jobs:
       - name: Build IgH EtherCAT Master
         shell: bash
         run: |
-          set -e
+          set -o pipefail
           KDIR="$GITHUB_WORKSPACE/sdk/kernel/linux-5.10-rt"
+          (
+          set -e
           git clone --depth=1 https://github.com/z727257758/ethercat_igh.git ethercat
           cd ethercat
           ./bootstrap
@@ -100,6 +102,7 @@ jobs:
           mkdir -p "$MODDIR"
           cp master/ec_master.ko devices/ec_generic.ko "$MODDIR/"
           find "$GITHUB_WORKSPACE/stage" \( -name 'ec_*.ko' -o -name 'ethercat' -o -name 'libethercat*' \) | sort
+          ) 2>&1 | tee "$GITHUB_WORKSPACE/igh-build.log"
 
       - name: Package and publish
         if: success()
@@ -130,13 +133,28 @@ jobs:
             cat kernel-config.txt 2>/dev/null || echo '(no kernel-config.txt)'
             echo '=== KERNEL RELEASE ==='
             cat kernelrelease.txt 2>/dev/null || echo '(no kernelrelease.txt)'
-            echo '=== KERNEL BUILD LOG (tail 200) ==='
-            tail -n 200 kernel-build.log 2>/dev/null || echo '(no kernel-build.log)'
+            echo '=== KERNEL BUILD LOG (tail 150) ==='
+            tail -n 150 kernel-build.log 2>/dev/null || echo '(no kernel-build.log)'
+            echo '=== IGH BUILD LOG (tail 150) ==='
+            tail -n 150 igh-build.log 2>/dev/null || echo '(no igh-build.log)'
           } > build-diag.txt
           tail -n 40 build-diag.txt
           git config user.name 'workbuddy-bot'
           git config user.email 'workbuddy-bot@users.noreply.github.com'
-          git pull --rebase origin rk3588-ethercat-build || true
+          git fetch origin rk3588-ethercat-build || true
           git add build-diag.txt || true
           git commit -m 'chore: update kernel build diagnostics' || true
-          git push origin rk3588-ethercat-build || true
+          git push origin HEAD:rk3588-ethercat-build || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-logs
+          path: |
+            kernel-build.log
+            igh-build.log
+            kernel-config.txt
+            kernelrelease.txt
+            build-diag.txt
+          if-no-files-found: ignore
+          retention-days: 7
