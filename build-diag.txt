@@ -1,155 +1,162 @@
 === BUILD DIAGNOSTICS ===
-date: Thu Dec 24 05:01:18 UTC 2026
-=== KERNEL BUILD LOG (tail 200) ===
-arch/arm64/Makefile:44: Detected assembler with broken .inst; disassembly will be unreliable
-  SYNC    include/config/auto.conf.cmd
-*
-* Restart config...
-*
-*
-* ARMv8.3 architectural features
-*
-Enable support for pointer authentication (ARM64_PTR_AUTH) [Y/n/?] (NEW) 
-Error in reading or end of file.
-
-*
-* ARMv8.4 architectural features
-*
-Enable support for the Activity Monitors Unit CPU extension (ARM64_AMU_EXTN) [Y/n/?] y
-Enable support for tlbi range feature (ARM64_TLB_RANGE) [Y/n/?] (NEW) 
-Error in reading or end of file.
-
-*
-* ARMv8.5 architectural features
-*
-Branch Target Identification support (ARM64_BTI) [Y/n/?] y
-  Use Branch Target Identification for kernel (ARM64_BTI_KERNEL) [Y/n/?] (NEW) 
-Error in reading or end of file.
-
-Enable support for E0PD (ARM64_E0PD) [Y/n/?] y
-Enable support for random number generation (ARCH_RANDOM) [Y/n/?] y
-Memory Tagging Extension support (ARM64_MTE) [Y/n/?] (NEW) 
-Error in reading or end of file.
-
-  WRAP    arch/arm64/include/generated/uapi/asm/kvm_para.h
-  WRAP    arch/arm64/include/generated/uapi/asm/errno.h
-  WRAP    arch/arm64/include/generated/uapi/asm/ioctl.h
-  WRAP    arch/arm64/include/generated/uapi/asm/ioctls.h
-  WRAP    arch/arm64/include/generated/uapi/asm/ipcbuf.h
-  WRAP    arch/arm64/include/generated/uapi/asm/msgbuf.h
-  WRAP    arch/arm64/include/generated/uapi/asm/poll.h
-  WRAP    arch/arm64/include/generated/uapi/asm/resource.h
-  WRAP    arch/arm64/include/generated/uapi/asm/sembuf.h
-  WRAP    arch/arm64/include/generated/uapi/asm/shmbuf.h
-  WRAP    arch/arm64/include/generated/uapi/asm/siginfo.h
-  WRAP    arch/arm64/include/generated/uapi/asm/socket.h
-  WRAP    arch/arm64/include/generated/uapi/asm/sockios.h
-  WRAP    arch/arm64/include/generated/uapi/asm/stat.h
-  WRAP    arch/arm64/include/generated/uapi/asm/swab.h
-  WRAP    arch/arm64/include/generated/uapi/asm/termbits.h
-  WRAP    arch/arm64/include/generated/uapi/asm/termios.h
-  WRAP    arch/arm64/include/generated/uapi/asm/types.h
-  UPD     include/config/kernel.release
-  HOSTCC  scripts/dtc/dtc.o
-  UPD     include/generated/uapi/linux/version.h
-  HOSTCC  scripts/dtc/flattree.o
-  HOSTCC  scripts/dtc/fstree.o
-  WRAP    arch/arm64/include/generated/asm/early_ioremap.h
-  WRAP    arch/arm64/include/generated/asm/mcs_spinlock.h
-  WRAP    arch/arm64/include/generated/asm/qrwlock.h
-  WRAP    arch/arm64/include/generated/asm/qspinlock.h
-  WRAP    arch/arm64/include/generated/asm/set_memory.h
-  WRAP    arch/arm64/include/generated/asm/user.h
-  WRAP    arch/arm64/include/generated/asm/bugs.h
-  WRAP    arch/arm64/include/generated/asm/delay.h
-  WRAP    arch/arm64/include/generated/asm/div64.h
-  WRAP    arch/arm64/include/generated/asm/dma-mapping.h
-  WRAP    arch/arm64/include/generated/asm/dma.h
-  WRAP    arch/arm64/include/generated/asm/emergency-restart.h
-  WRAP    arch/arm64/include/generated/asm/hw_irq.h
-  WRAP    arch/arm64/include/generated/asm/irq_regs.h
-  WRAP    arch/arm64/include/generated/asm/kdebug.h
-  WRAP    arch/arm64/include/generated/asm/kmap_size.h
-  WRAP    arch/arm64/include/generated/asm/local.h
-  WRAP    arch/arm64/include/generated/asm/local64.h
-  WRAP    arch/arm64/include/generated/asm/mm-arch-hooks.h
-  WRAP    arch/arm64/include/generated/asm/mmiowb.h
-  WRAP    arch/arm64/include/generated/asm/msi.h
-  WRAP    arch/arm64/include/generated/asm/serial.h
-  WRAP    arch/arm64/include/generated/asm/switch_to.h
-  WRAP    arch/arm64/include/generated/asm/trace_clock.h
-  WRAP    arch/arm64/include/generated/asm/unaligned.h
-  WRAP    arch/arm64/include/generated/asm/vga.h
-  HOSTCC  scripts/dtc/data.o
-  UPD     include/generated/utsrelease.h
-  HOSTCC  scripts/dtc/livetree.o
-  HOSTCC  scripts/dtc/treesource.o
-  HOSTCC  scripts/dtc/srcpos.o
-  HOSTCC  scripts/dtc/checks.o
-  HOSTCC  scripts/dtc/util.o
-  LEX     scripts/dtc/dtc-lexer.lex.c
-  YACC    scripts/dtc/dtc-parser.tab.[ch]
-  HOSTCC  scripts/dtc/yamltree.o
-  HOSTCC  scripts/dtc/dtc-lexer.lex.o
-  HOSTCC  scripts/dtc/dtc-parser.tab.o
-  HOSTLD  scripts/dtc/dtc
-  HOSTCC  scripts/kallsyms
-  HOSTCC  scripts/resource_tool
-  HOSTCC  scripts/sorttable
-make[1]: *** No rule to make target 'arch/arm64/boot/dts/arch/arm64/boot/dts/rockchip/rk3588-toybrick-x0-linux.dtb'.  Stop.
-make: *** [Makefile:1446: arch/arm64/boot/dts/rockchip/rk3588-toybrick-x0-linux.dtb] Error 2
-  HOSTCC  scripts/asn1_compiler
+date: Thu Dec 24 05:38:10 UTC 2026
+=== KEY CONFIG ===
+CONFIG_NO_HZ_FULL=y
+CONFIG_PREEMPT_RT=y
+CONFIG_RCU_NOCB_CPU=y
+CONFIG_HZ_1000=y
+=== KERNEL RELEASE ===
+(no kernelrelease.txt)
+=== KERNEL BUILD LOG (tail 150) ===
+  CC      scripts/mod/empty.o
+  HOSTCC  scripts/mod/mk_elfconfig
+  CC      scripts/mod/devicetable-offsets.s
+  UPD     scripts/mod/devicetable-offsets.h
+  MKELF   scripts/mod/elfconfig.h
+  HOSTCC  scripts/mod/modpost.o
+  HOSTCC  scripts/mod/file2alias.o
+  HOSTCC  scripts/mod/sumversion.o
+  HOSTLD  scripts/mod/modpost
+  CC      kernel/bounds.s
+  CALL    scripts/atomic/check-atomics.sh
+  UPD     include/generated/timeconst.h
+  UPD     include/generated/bounds.h
+  CC      arch/arm64/kernel/asm-offsets.s
+  UPD     include/generated/asm-offsets.h
+  CALL    scripts/checksyscalls.sh
+  LDS     arch/arm64/kernel/vdso/vdso.lds
+  CC      arch/arm64/kernel/vdso/vgettimeofday.o
+  AS      arch/arm64/kernel/vdso/note.o
+  AS      arch/arm64/kernel/vdso/sigreturn.o
+  LD      arch/arm64/kernel/vdso/vdso.so.dbg
+  VDSOSYM include/generated/vdso-offsets.h
+  CC      init/main.o
+  CHK     include/generated/compile.h
+  CC      init/do_mounts.o
+  HOSTCC  usr/gen_init_cpio
+  UPD     include/generated/compile.h
+  OBJCOPY arch/arm64/kernel/vdso/vdso.so
+  AS      arch/arm64/kernel/vdso/vdso.o
+  AR      arch/arm64/kernel/vdso/built-in.a
+  AR      arch/arm64/kernel/probes/built-in.a
+  AS      arch/arm64/kernel/head.o
+  GEN     usr/initramfs_data.cpio
+  SHIPPED usr/initramfs_inc_data
+  AS      usr/initramfs_data.o
+  LDS     arch/arm64/kernel/vmlinux.lds
+  AR      usr/built-in.a
+  CC      arch/arm64/kernel/debug-monitors.o
+  CC      arch/arm64/mm/dma-mapping.o
+  CC      arch/arm64/mm/extable.o
+  AS      arch/arm64/kernel/entry.o
+  AR      arch/arm64/net/built-in.a
+  CC      arch/arm64/mm/fault.o
+  CC      init/do_mounts_rd.o
+  CC      arch/arm64/kernel/irq.o
+  CC      kernel/sched/core.o
+  CC      arch/arm64/kernel/fpsimd.o
+  CC      init/do_mounts_initrd.o
+  CC      arch/arm64/mm/init.o
+  CC      init/initramfs.o
+  CC      arch/arm64/kernel/entry-common.o
+  AS      arch/arm64/mm/cache.o
+  CC      arch/arm64/mm/copypage.o
+  CC      init/calibrate.o
+  CC      arch/arm64/mm/flush.o
+  AS      arch/arm64/kernel/entry-fpsimd.o
+  CC      arch/arm64/kernel/process.o
+  CC      init/init_task.o
+  CC      arch/arm64/mm/ioremap.o
+In file included from ./include/trace/syscall.h:5,
+                 from ./include/linux/syscalls.h:84,
+                 from kernel/sched/sched.h:65,
+                 from kernel/sched/core.c:13:
+./include/trace/hooks/dtask.h:61:24: warning: 'struct mutex_waiter' declared inside parameter list will not be visible outside of this definition or declaration
+error, forbidden warning:dtask.h:61
+   61 |                 struct mutex_waiter *waiter,
+      |                        ^~~~~~~~~~~~
+./include/linux/tracepoint.h:577:41: note: in definition of macro 'DECLARE_EVENT_NOP'
+  577 |         static inline void trace_##name(proto)                          \
+      |                                         ^~~~~
+./include/trace/hooks/dtask.h:60:9: note: in expansion of macro 'TP_PROTO'
+   60 |         TP_PROTO(struct mutex *lock,
+      |         ^~~~~~~~
+make[2]: *** [scripts/Makefile.build:273: kernel/sched/core.o] Error 1
+make[2]: *** Deleting file 'kernel/sched/core.o'
+make[1]: *** [scripts/Makefile.build:516: kernel/sched] Error 2
+make: *** [Makefile:1917: kernel] Error 2
 make: *** Waiting for unfinished jobs....
-  HOSTCC  scripts/extract-cert
-scripts/extract-cert.c: In function ‘display_openssl_errors’:
-scripts/extract-cert.c:46:9: warning: ‘ERR_get_error_line’ is deprecated: Since OpenSSL 3.0 [-Wdeprecated-declarations]
-   46 |         while ((e = ERR_get_error_line(&file, &line))) {
-      |         ^~~~~
-In file included from scripts/extract-cert.c:23:
-/usr/include/openssl/err.h:411:15: note: declared here
-  411 | unsigned long ERR_get_error_line(const char **file, int *line);
-      |               ^~~~~~~~~~~~~~~~~~
-scripts/extract-cert.c: In function ‘drain_openssl_errors’:
-scripts/extract-cert.c:60:9: warning: ‘ERR_get_error_line’ is deprecated: Since OpenSSL 3.0 [-Wdeprecated-declarations]
-   60 |         while (ERR_get_error_line(&file, &line)) {}
-      |         ^~~~~
-In file included from scripts/extract-cert.c:23:
-/usr/include/openssl/err.h:411:15: note: declared here
-  411 | unsigned long ERR_get_error_line(const char **file, int *line);
-      |               ^~~~~~~~~~~~~~~~~~
-scripts/extract-cert.c: In function ‘main’:
-scripts/extract-cert.c:130:17: warning: ‘ENGINE_load_builtin_engines’ is deprecated: Since OpenSSL 3.0 [-Wdeprecated-declarations]
-  130 |                 ENGINE_load_builtin_engines();
-      |                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~
-In file included from scripts/extract-cert.c:24:
-/usr/include/openssl/engine.h:358:28: note: declared here
-  358 | OSSL_DEPRECATEDIN_3_0 void ENGINE_load_builtin_engines(void);
-      |                            ^~~~~~~~~~~~~~~~~~~~~~~~~~~
-scripts/extract-cert.c:132:17: warning: ‘ENGINE_by_id’ is deprecated: Since OpenSSL 3.0 [-Wdeprecated-declarations]
-  132 |                 e = ENGINE_by_id("pkcs11");
-      |                 ^
-In file included from scripts/extract-cert.c:24:
-/usr/include/openssl/engine.h:336:31: note: declared here
-  336 | OSSL_DEPRECATEDIN_3_0 ENGINE *ENGINE_by_id(const char *id);
-      |                               ^~~~~~~~~~~~
-scripts/extract-cert.c:134:17: warning: ‘ENGINE_init’ is deprecated: Since OpenSSL 3.0 [-Wdeprecated-declarations]
-  134 |                 if (ENGINE_init(e))
-      |                 ^~
-In file included from scripts/extract-cert.c:24:
-/usr/include/openssl/engine.h:620:27: note: declared here
-  620 | OSSL_DEPRECATEDIN_3_0 int ENGINE_init(ENGINE *e);
-      |                           ^~~~~~~~~~~
-scripts/extract-cert.c:139:25: warning: ‘ENGINE_ctrl_cmd_string’ is deprecated: Since OpenSSL 3.0 [-Wdeprecated-declarations]
-  139 |                         ERR(!ENGINE_ctrl_cmd_string(e, "PIN", key_pass, 0), "Set PKCS#11 PIN");
-      |                         ^~~
-In file included from scripts/extract-cert.c:24:
-/usr/include/openssl/engine.h:479:5: note: declared here
-  479 | int ENGINE_ctrl_cmd_string(ENGINE *e, const char *cmd_name, const char *arg,
-      |     ^~~~~~~~~~~~~~~~~~~~~~
-scripts/extract-cert.c:140:17: warning: ‘ENGINE_ctrl_cmd’ is deprecated: Since OpenSSL 3.0 [-Wdeprecated-declarations]
-  140 |                 ENGINE_ctrl_cmd(e, "LOAD_CERT_CTRL", 0, &parms, NULL, 1);
-      |                 ^~~~~~~~~~~~~~~
-In file included from scripts/extract-cert.c:24:
-/usr/include/openssl/engine.h:450:27: note: declared here
-  450 | OSSL_DEPRECATEDIN_3_0 int ENGINE_ctrl_cmd(ENGINE *e, const char *cmd_name,
-      |                           ^~~~~~~~~~~~~~~
+  CC      arch/arm64/mm/mmap.o
+  CC      init/version.o
+  CC      arch/arm64/kernel/ptrace.o
+  CC      arch/arm64/crypto/sha1-ce-glue.o
+  AR      init/built-in.a
+  CC      arch/arm64/mm/pgd.o
+  CC      arch/arm64/kernel/setup.o
+  AS      arch/arm64/crypto/sha1-ce-core.o
+  CC      arch/arm64/crypto/sha2-ce-glue.o
+  CC      arch/arm64/mm/mmu.o
+  CC      arch/arm64/mm/context.o
+  CC      arch/arm64/kernel/signal.o
+  AS      arch/arm64/crypto/sha2-ce-core.o
+  CC      arch/arm64/crypto/ghash-ce-glue.o
+  CC      arch/arm64/kernel/sys.o
+  AS      arch/arm64/mm/proc.o
+  CC      arch/arm64/mm/pageattr.o
+  AS      arch/arm64/crypto/ghash-ce-core.o
+  AS      arch/arm64/crypto/aes-ce-core.o
+  CC      arch/arm64/crypto/aes-ce-glue.o
+  CC      arch/arm64/kernel/stacktrace.o
+  CC      arch/arm64/crypto/aes-ce-ccm-glue.o
+  CC      arch/arm64/mm/mteswap.o
+  CC      arch/arm64/kernel/time.o
+  AS      arch/arm64/crypto/aes-ce-ccm-core.o
+  CC      arch/arm64/kernel/traps.o
+  CC      arch/arm64/crypto/aes-glue-ce.o
+  AR      arch/arm64/mm/built-in.a
+  AS      arch/arm64/crypto/aes-ce.o
+  CC      arch/arm64/kernel/io.o
+  CC      arch/arm64/kernel/vdso.o
+  CC      arch/arm64/crypto/sha256-glue.o
+  SHIPPED arch/arm64/crypto/sha256-core.S
+  AS      arch/arm64/kernel/hyp-stub.o
+  CC      arch/arm64/kernel/psci.o
+  CC      arch/arm64/kernel/cpu_ops.o
+  CC      arch/arm64/kernel/insn.o
+  AS      arch/arm64/crypto/sha256-core.o
+  AR      arch/arm64/crypto/built-in.a
+  CC      arch/arm64/kernel/return_address.o
+  CC      arch/arm64/kernel/cpuinfo.o
+  CC      arch/arm64/kernel/cpu_errata.o
+  CC      arch/arm64/kernel/cpufeature.o
+  CC      arch/arm64/kernel/alternative.o
+  CC      arch/arm64/kernel/cacheinfo.o
+  CC      arch/arm64/kernel/smp.o
+  CC      arch/arm64/kernel/smp_spin_table.o
+  CC      arch/arm64/kernel/topology.o
+  AS      arch/arm64/kernel/smccc-call.o
+  CC      arch/arm64/kernel/syscall.o
+  CC      arch/arm64/kernel/proton-pack.o
+  CC      arch/arm64/kernel/idreg-override.o
+  CC      arch/arm64/kernel/sys32.o
+  CC      arch/arm64/kernel/signal32.o
+  CC      arch/arm64/kernel/sys_compat.o
+  AS      arch/arm64/kernel/sigreturn32.o
+  AS      arch/arm64/kernel/kuser32.o
+  CC      arch/arm64/kernel/module.o
+  CC      arch/arm64/kernel/module-plts.o
+  AS      arch/arm64/kernel/sleep.o
+  CC      arch/arm64/kernel/suspend.o
+  CC      arch/arm64/kernel/cpuidle.o
+  CC      arch/arm64/kernel/efi.o
+  AS      arch/arm64/kernel/efi-entry.o
+  AS      arch/arm64/kernel/efi-rt-wrapper.o
+  CC      arch/arm64/kernel/pci.o
+  CC      arch/arm64/kernel/armv8_deprecated.o
+  CC      arch/arm64/kernel/pointer_auth.o
+  CC      arch/arm64/kernel/mte.o
+  OBJCOPY arch/arm64/kernel/efi-entry.stub.o
+  AR      arch/arm64/kernel/built-in.a
+  AR      arch/arm64/built-in.a
+=== IGH BUILD LOG (tail 150) ===
+(no igh-build.log)
