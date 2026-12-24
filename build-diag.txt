@@ -1,162 +1,198 @@
 === BUILD DIAGNOSTICS ===
-date: Thu Dec 24 05:38:10 UTC 2026
+date: Thu Dec 24 05:55:41 UTC 2026
 === KEY CONFIG ===
 CONFIG_NO_HZ_FULL=y
 CONFIG_PREEMPT_RT=y
 CONFIG_RCU_NOCB_CPU=y
 CONFIG_HZ_1000=y
 === KERNEL RELEASE ===
-(no kernelrelease.txt)
+5.10.110-rt53
 === KERNEL BUILD LOG (tail 150) ===
-  CC      scripts/mod/empty.o
-  HOSTCC  scripts/mod/mk_elfconfig
-  CC      scripts/mod/devicetable-offsets.s
-  UPD     scripts/mod/devicetable-offsets.h
-  MKELF   scripts/mod/elfconfig.h
-  HOSTCC  scripts/mod/modpost.o
-  HOSTCC  scripts/mod/file2alias.o
-  HOSTCC  scripts/mod/sumversion.o
-  HOSTLD  scripts/mod/modpost
-  CC      kernel/bounds.s
-  CALL    scripts/atomic/check-atomics.sh
-  UPD     include/generated/timeconst.h
-  UPD     include/generated/bounds.h
-  CC      arch/arm64/kernel/asm-offsets.s
-  UPD     include/generated/asm-offsets.h
-  CALL    scripts/checksyscalls.sh
-  LDS     arch/arm64/kernel/vdso/vdso.lds
-  CC      arch/arm64/kernel/vdso/vgettimeofday.o
-  AS      arch/arm64/kernel/vdso/note.o
-  AS      arch/arm64/kernel/vdso/sigreturn.o
-  LD      arch/arm64/kernel/vdso/vdso.so.dbg
-  VDSOSYM include/generated/vdso-offsets.h
-  CC      init/main.o
-  CHK     include/generated/compile.h
-  CC      init/do_mounts.o
-  HOSTCC  usr/gen_init_cpio
-  UPD     include/generated/compile.h
-  OBJCOPY arch/arm64/kernel/vdso/vdso.so
-  AS      arch/arm64/kernel/vdso/vdso.o
-  AR      arch/arm64/kernel/vdso/built-in.a
-  AR      arch/arm64/kernel/probes/built-in.a
-  AS      arch/arm64/kernel/head.o
-  GEN     usr/initramfs_data.cpio
-  SHIPPED usr/initramfs_inc_data
-  AS      usr/initramfs_data.o
-  LDS     arch/arm64/kernel/vmlinux.lds
-  AR      usr/built-in.a
-  CC      arch/arm64/kernel/debug-monitors.o
-  CC      arch/arm64/mm/dma-mapping.o
-  CC      arch/arm64/mm/extable.o
-  AS      arch/arm64/kernel/entry.o
-  AR      arch/arm64/net/built-in.a
-  CC      arch/arm64/mm/fault.o
-  CC      init/do_mounts_rd.o
-  CC      arch/arm64/kernel/irq.o
-  CC      kernel/sched/core.o
-  CC      arch/arm64/kernel/fpsimd.o
-  CC      init/do_mounts_initrd.o
-  CC      arch/arm64/mm/init.o
-  CC      init/initramfs.o
-  CC      arch/arm64/kernel/entry-common.o
-  AS      arch/arm64/mm/cache.o
-  CC      arch/arm64/mm/copypage.o
-  CC      init/calibrate.o
-  CC      arch/arm64/mm/flush.o
-  AS      arch/arm64/kernel/entry-fpsimd.o
-  CC      arch/arm64/kernel/process.o
-  CC      init/init_task.o
-  CC      arch/arm64/mm/ioremap.o
-In file included from ./include/trace/syscall.h:5,
-                 from ./include/linux/syscalls.h:84,
-                 from kernel/sched/sched.h:65,
-                 from kernel/sched/core.c:13:
-./include/trace/hooks/dtask.h:61:24: warning: 'struct mutex_waiter' declared inside parameter list will not be visible outside of this definition or declaration
-error, forbidden warning:dtask.h:61
-   61 |                 struct mutex_waiter *waiter,
-      |                        ^~~~~~~~~~~~
-./include/linux/tracepoint.h:577:41: note: in definition of macro 'DECLARE_EVENT_NOP'
-  577 |         static inline void trace_##name(proto)                          \
-      |                                         ^~~~~
-./include/trace/hooks/dtask.h:60:9: note: in expansion of macro 'TP_PROTO'
-   60 |         TP_PROTO(struct mutex *lock,
-      |         ^~~~~~~~
-make[2]: *** [scripts/Makefile.build:273: kernel/sched/core.o] Error 1
-make[2]: *** Deleting file 'kernel/sched/core.o'
-make[1]: *** [scripts/Makefile.build:516: kernel/sched] Error 2
-make: *** [Makefile:1917: kernel] Error 2
-make: *** Waiting for unfinished jobs....
-  CC      arch/arm64/mm/mmap.o
-  CC      init/version.o
-  CC      arch/arm64/kernel/ptrace.o
-  CC      arch/arm64/crypto/sha1-ce-glue.o
-  AR      init/built-in.a
-  CC      arch/arm64/mm/pgd.o
-  CC      arch/arm64/kernel/setup.o
-  AS      arch/arm64/crypto/sha1-ce-core.o
-  CC      arch/arm64/crypto/sha2-ce-glue.o
-  CC      arch/arm64/mm/mmu.o
-  CC      arch/arm64/mm/context.o
-  CC      arch/arm64/kernel/signal.o
-  AS      arch/arm64/crypto/sha2-ce-core.o
-  CC      arch/arm64/crypto/ghash-ce-glue.o
-  CC      arch/arm64/kernel/sys.o
-  AS      arch/arm64/mm/proc.o
-  CC      arch/arm64/mm/pageattr.o
-  AS      arch/arm64/crypto/ghash-ce-core.o
-  AS      arch/arm64/crypto/aes-ce-core.o
-  CC      arch/arm64/crypto/aes-ce-glue.o
-  CC      arch/arm64/kernel/stacktrace.o
-  CC      arch/arm64/crypto/aes-ce-ccm-glue.o
-  CC      arch/arm64/mm/mteswap.o
-  CC      arch/arm64/kernel/time.o
-  AS      arch/arm64/crypto/aes-ce-ccm-core.o
-  CC      arch/arm64/kernel/traps.o
-  CC      arch/arm64/crypto/aes-glue-ce.o
-  AR      arch/arm64/mm/built-in.a
-  AS      arch/arm64/crypto/aes-ce.o
-  CC      arch/arm64/kernel/io.o
-  CC      arch/arm64/kernel/vdso.o
-  CC      arch/arm64/crypto/sha256-glue.o
-  SHIPPED arch/arm64/crypto/sha256-core.S
-  AS      arch/arm64/kernel/hyp-stub.o
-  CC      arch/arm64/kernel/psci.o
-  CC      arch/arm64/kernel/cpu_ops.o
-  CC      arch/arm64/kernel/insn.o
-  AS      arch/arm64/crypto/sha256-core.o
-  AR      arch/arm64/crypto/built-in.a
-  CC      arch/arm64/kernel/return_address.o
-  CC      arch/arm64/kernel/cpuinfo.o
-  CC      arch/arm64/kernel/cpu_errata.o
-  CC      arch/arm64/kernel/cpufeature.o
-  CC      arch/arm64/kernel/alternative.o
-  CC      arch/arm64/kernel/cacheinfo.o
-  CC      arch/arm64/kernel/smp.o
-  CC      arch/arm64/kernel/smp_spin_table.o
-  CC      arch/arm64/kernel/topology.o
-  AS      arch/arm64/kernel/smccc-call.o
-  CC      arch/arm64/kernel/syscall.o
-  CC      arch/arm64/kernel/proton-pack.o
-  CC      arch/arm64/kernel/idreg-override.o
-  CC      arch/arm64/kernel/sys32.o
-  CC      arch/arm64/kernel/signal32.o
-  CC      arch/arm64/kernel/sys_compat.o
-  AS      arch/arm64/kernel/sigreturn32.o
-  AS      arch/arm64/kernel/kuser32.o
-  CC      arch/arm64/kernel/module.o
-  CC      arch/arm64/kernel/module-plts.o
-  AS      arch/arm64/kernel/sleep.o
-  CC      arch/arm64/kernel/suspend.o
-  CC      arch/arm64/kernel/cpuidle.o
-  CC      arch/arm64/kernel/efi.o
-  AS      arch/arm64/kernel/efi-entry.o
-  AS      arch/arm64/kernel/efi-rt-wrapper.o
-  CC      arch/arm64/kernel/pci.o
-  CC      arch/arm64/kernel/armv8_deprecated.o
-  CC      arch/arm64/kernel/pointer_auth.o
-  CC      arch/arm64/kernel/mte.o
-  OBJCOPY arch/arm64/kernel/efi-entry.stub.o
-  AR      arch/arm64/kernel/built-in.a
-  AR      arch/arm64/built-in.a
+  LD [M]  drivers/media/dvb-frontends/atbm8830.ko
+  LD [M]  drivers/media/dvb-frontends/au8522_common.ko
+  LD [M]  drivers/media/dvb-frontends/au8522_decoder.ko
+  LD [M]  drivers/media/dvb-frontends/au8522_dig.ko
+  LD [M]  drivers/media/dvb-frontends/bcm3510.ko
+  LD [M]  drivers/media/dvb-frontends/cx22700.ko
+  LD [M]  drivers/media/dvb-frontends/cx22702.ko
+  LD [M]  drivers/media/dvb-frontends/cx24110.ko
+  LD [M]  drivers/media/dvb-frontends/cx24113.ko
+  LD [M]  drivers/media/dvb-frontends/cx24116.ko
+  LD [M]  drivers/media/dvb-frontends/cx24117.ko
+  LD [M]  drivers/media/dvb-frontends/cx24120.ko
+  LD [M]  drivers/media/dvb-frontends/cx24123.ko
+  LD [M]  drivers/media/dvb-frontends/cxd2099.ko
+  LD [M]  drivers/media/dvb-frontends/cxd2820r.ko
+  LD [M]  drivers/media/dvb-frontends/cxd2841er.ko
+  LD [M]  drivers/media/dvb-frontends/cxd2880/cxd2880.ko
+  LD [M]  drivers/media/dvb-frontends/dib0070.ko
+  LD [M]  drivers/media/dvb-frontends/dib0090.ko
+  LD [M]  drivers/media/dvb-frontends/dib3000mb.ko
+  LD [M]  drivers/media/dvb-frontends/dib3000mc.ko
+  LD [M]  drivers/media/dvb-frontends/dib7000m.ko
+  LD [M]  drivers/media/dvb-frontends/dib7000p.ko
+  LD [M]  drivers/media/dvb-frontends/dib8000.ko
+  LD [M]  drivers/media/dvb-frontends/dib9000.ko
+  LD [M]  drivers/media/dvb-frontends/dibx000_common.ko
+  LD [M]  drivers/media/dvb-frontends/drx39xyj/drx39xyj.ko
+  LD [M]  drivers/media/dvb-frontends/drxd.ko
+  LD [M]  drivers/media/dvb-frontends/drxk.ko
+  LD [M]  drivers/media/dvb-frontends/ds3000.ko
+  LD [M]  drivers/media/dvb-frontends/dvb-pll.ko
+  LD [M]  drivers/media/dvb-frontends/ec100.ko
+  LD [M]  drivers/media/dvb-frontends/helene.ko
+  LD [M]  drivers/media/dvb-frontends/horus3a.ko
+  LD [M]  drivers/media/dvb-frontends/isl6405.ko
+  LD [M]  drivers/media/dvb-frontends/isl6421.ko
+  LD [M]  drivers/media/dvb-frontends/isl6423.ko
+  LD [M]  drivers/media/dvb-frontends/itd1000.ko
+  LD [M]  drivers/media/dvb-frontends/ix2505v.ko
+  LD [M]  drivers/media/dvb-frontends/l64781.ko
+  LD [M]  drivers/media/dvb-frontends/lg2160.ko
+  LD [M]  drivers/media/dvb-frontends/lgdt3305.ko
+  LD [M]  drivers/media/dvb-frontends/lgdt3306a.ko
+  LD [M]  drivers/media/dvb-frontends/lgdt330x.ko
+  LD [M]  drivers/media/dvb-frontends/lgs8gl5.ko
+  LD [M]  drivers/media/dvb-frontends/lgs8gxx.ko
+  LD [M]  drivers/media/dvb-frontends/lnbh25.ko
+  LD [M]  drivers/media/dvb-frontends/lnbh29.ko
+  LD [M]  drivers/media/dvb-frontends/lnbp21.ko
+  LD [M]  drivers/media/dvb-frontends/lnbp22.ko
+  LD [M]  drivers/media/dvb-frontends/m88ds3103.ko
+  LD [M]  drivers/media/dvb-frontends/m88rs2000.ko
+  LD [M]  drivers/media/dvb-frontends/mb86a16.ko
+  LD [M]  drivers/media/dvb-frontends/mb86a20s.ko
+  LD [M]  drivers/media/dvb-frontends/mn88443x.ko
+  LD [M]  drivers/media/dvb-frontends/mn88472.ko
+  LD [M]  drivers/media/dvb-frontends/mn88473.ko
+  LD [M]  drivers/media/dvb-frontends/mt312.ko
+  LD [M]  drivers/media/dvb-frontends/mt352.ko
+  LD [M]  drivers/media/dvb-frontends/mxl5xx.ko
+  LD [M]  drivers/media/dvb-frontends/nxt200x.ko
+  LD [M]  drivers/media/dvb-frontends/nxt6000.ko
+  LD [M]  drivers/media/dvb-frontends/or51132.ko
+  LD [M]  drivers/media/dvb-frontends/or51211.ko
+  LD [M]  drivers/media/dvb-frontends/rtl2830.ko
+  LD [M]  drivers/media/dvb-frontends/rtl2832.ko
+  LD [M]  drivers/media/dvb-frontends/rtl2832_sdr.ko
+  LD [M]  drivers/media/dvb-frontends/s5h1409.ko
+  LD [M]  drivers/media/dvb-frontends/s5h1411.ko
+  LD [M]  drivers/media/dvb-frontends/s5h1420.ko
+  LD [M]  drivers/media/dvb-frontends/s5h1432.ko
+  LD [M]  drivers/media/dvb-frontends/s921.ko
+  LD [M]  drivers/media/dvb-frontends/si2165.ko
+  LD [M]  drivers/media/dvb-frontends/si2168.ko
+  LD [M]  drivers/media/dvb-frontends/si21xx.ko
+  LD [M]  drivers/media/dvb-frontends/sp2.ko
+  LD [M]  drivers/media/dvb-frontends/sp8870.ko
+  LD [M]  drivers/media/dvb-frontends/sp887x.ko
+  LD [M]  drivers/media/dvb-frontends/stb0899.ko
+  LD [M]  drivers/media/dvb-frontends/stb6000.ko
+  LD [M]  drivers/media/dvb-frontends/stb6100.ko
+  LD [M]  drivers/media/dvb-frontends/stv0288.ko
+  LD [M]  drivers/media/dvb-frontends/stv0297.ko
+  LD [M]  drivers/media/dvb-frontends/stv0299.ko
+  LD [M]  drivers/media/dvb-frontends/stv0367.ko
+  LD [M]  drivers/media/dvb-frontends/stv0900.ko
+  LD [M]  drivers/media/dvb-frontends/stv090x.ko
+  LD [M]  drivers/media/dvb-frontends/stv0910.ko
+  LD [M]  drivers/media/dvb-frontends/stv6110.ko
+  LD [M]  drivers/media/dvb-frontends/stv6110x.ko
+  LD [M]  drivers/media/dvb-frontends/stv6111.ko
+  LD [M]  drivers/media/dvb-frontends/tc90522.ko
+  LD [M]  drivers/media/dvb-frontends/tda10021.ko
+  LD [M]  drivers/media/dvb-frontends/tda10023.ko
+  LD [M]  drivers/media/dvb-frontends/tda10048.ko
+  LD [M]  drivers/media/dvb-frontends/tda1004x.ko
+  LD [M]  drivers/media/dvb-frontends/tda10071.ko
+  LD [M]  drivers/media/dvb-frontends/tda10086.ko
+  LD [M]  drivers/media/dvb-frontends/tda18271c2dd.ko
+  LD [M]  drivers/media/dvb-frontends/tda665x.ko
+  LD [M]  drivers/media/dvb-frontends/tda8083.ko
+  LD [M]  drivers/media/dvb-frontends/tda8261.ko
+  LD [M]  drivers/media/dvb-frontends/tda826x.ko
+  LD [M]  drivers/media/dvb-frontends/ts2020.ko
+  LD [M]  drivers/media/dvb-frontends/tua6100.ko
+  LD [M]  drivers/media/dvb-frontends/ves1820.ko
+  LD [M]  drivers/media/dvb-frontends/ves1x93.ko
+  LD [M]  drivers/media/dvb-frontends/zd1301_demod.ko
+  LD [M]  drivers/media/dvb-frontends/zl10036.ko
+  LD [M]  drivers/media/dvb-frontends/zl10039.ko
+  LD [M]  drivers/media/dvb-frontends/zl10353.ko
+  LD [M]  drivers/media/spi/cxd2880-spi.ko
+  LD [M]  drivers/media/tuners/e4000.ko
+  LD [M]  drivers/media/tuners/fc0011.ko
+  LD [M]  drivers/media/tuners/fc0012.ko
+  LD [M]  drivers/media/tuners/fc0013.ko
+  LD [M]  drivers/media/tuners/fc2580.ko
+  LD [M]  drivers/media/tuners/it913x.ko
+  LD [M]  drivers/media/tuners/m88rs6000t.ko
+  LD [M]  drivers/media/tuners/max2165.ko
+  LD [M]  drivers/media/tuners/mc44s803.ko
+  LD [M]  drivers/media/tuners/msi001.ko
+  LD [M]  drivers/media/tuners/mt2060.ko
+  LD [M]  drivers/media/tuners/mt2063.ko
+  LD [M]  drivers/media/tuners/mt20xx.ko
+  LD [M]  drivers/media/tuners/mt2131.ko
+  LD [M]  drivers/media/tuners/mt2266.ko
+  LD [M]  drivers/media/tuners/mxl301rf.ko
+  LD [M]  drivers/media/tuners/mxl5005s.ko
+  LD [M]  drivers/media/tuners/mxl5007t.ko
+  LD [M]  drivers/media/tuners/qm1d1b0004.ko
+  LD [M]  drivers/media/tuners/qm1d1c0042.ko
+  LD [M]  drivers/media/tuners/qt1010.ko
+  LD [M]  drivers/media/tuners/r820t.ko
+  LD [M]  drivers/media/tuners/si2157.ko
+  LD [M]  drivers/media/tuners/tda18212.ko
+  LD [M]  drivers/media/tuners/tda18218.ko
+  LD [M]  drivers/media/tuners/tda18250.ko
+  LD [M]  drivers/media/tuners/tda18271.ko
+  LD [M]  drivers/media/tuners/tda827x.ko
+  LD [M]  drivers/media/tuners/tda8290.ko
+  LD [M]  drivers/media/tuners/tda9887.ko
+  LD [M]  drivers/media/tuners/tea5761.ko
+  LD [M]  drivers/media/tuners/tea5767.ko
+  LD [M]  drivers/media/tuners/tua9001.ko
+  LD [M]  drivers/media/tuners/tuner-simple.ko
+  LD [M]  drivers/media/tuners/tuner-types.ko
+  LD [M]  drivers/media/tuners/tuner-xc2028.ko
+  LD [M]  drivers/media/tuners/xc4000.ko
+  LD [M]  drivers/media/tuners/xc5000.ko
 === IGH BUILD LOG (tail 150) ===
-(no igh-build.log)
+Cloning into 'ethercat'...
++ touch ChangeLog
++ mkdir -p m4
++ autoreconf -i
+libtoolize: putting auxiliary files in AC_CONFIG_AUX_DIR, 'autoconf'.
+libtoolize: copying file 'autoconf/ltmain.sh'
+libtoolize: putting macros in AC_CONFIG_MACRO_DIRS, 'm4'.
+libtoolize: copying file 'm4/libtool.m4'
+libtoolize: copying file 'm4/ltoptions.m4'
+libtoolize: copying file 'm4/ltsugar.m4'
+libtoolize: copying file 'm4/ltversion.m4'
+libtoolize: copying file 'm4/lt~obsolete.m4'
+configure.ac:49: installing 'autoconf/ar-lib'
+configure.ac:48: installing 'autoconf/compile'
+configure.ac:52: installing 'autoconf/config.guess'
+configure.ac:52: installing 'autoconf/config.sub'
+configure.ac:33: installing 'autoconf/install-sh'
+configure.ac:33: installing 'autoconf/missing'
+examples/dc_user/Makefile.am: installing 'autoconf/depcomp'
+checking for a BSD-compatible install... /usr/bin/install -c
+checking whether build environment is sane... yes
+checking for aarch64-linux-gnu-strip... aarch64-linux-gnu-strip
+checking for a race-free mkdir -p... /usr/bin/mkdir -p
+checking for gawk... gawk
+checking whether make sets $(MAKE)... yes
+checking whether make supports nested variables... yes
+checking whether make supports nested variables... (cached) yes
+checking for a sed that does not truncate output... /usr/bin/sed
+checking for aarch64-linux-gnu-pkg-config... no
+checking for pkg-config... /usr/bin/pkg-config
+checking pkg-config is at least version 0.27... yes
+checking whether make supports the include directive... yes (GNU style)
+checking for aarch64-linux-gnu-gcc... aarch64-linux-gnu-gcc
+checking whether the C compiler works... no
+configure: error: in `/home/runner/work/WorkBuddy/WorkBuddy/ethercat':
+configure: error: C compiler cannot create executables
+See `config.log' for more details
