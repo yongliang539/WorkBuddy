@@ -77,7 +77,8 @@ jobs:
           sudo mount -o loop "$ROOTFS" /mnt/rootfs
           sudo rm -rf /mnt/rootfs/lib/modules/*
           sudo tar --zstd -xf rt-igh-stage.tar.zst -C /mnt/rootfs \
-            --exclude='./Image' --exclude='./toybrick.dtb'
+            --exclude='./Image' --exclude='./toybrick.dtb' \
+            --exclude='./lib/modules/*/source' --exclude='./lib/modules/*/build'
           sudo depmod -b /mnt/rootfs "$KREL"
           sudo tee /mnt/rootfs/etc/default/ethercat >/dev/null <<'EOF'
           # Physical NIC used for EtherCAT (default eth1; change to eth0 if needed)
