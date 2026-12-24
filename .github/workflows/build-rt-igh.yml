@@ -31,6 +31,9 @@ jobs:
           (cd sdk && git sparse-checkout set kernel/linux-5.10-rt)
           KDIR=sdk/kernel/linux-5.10-rt
           test -f "$KDIR/arch/arm64/boot/dts/rockchip/rk3588-toybrick-x0-linux.dts"
+          # Android common kernel gcc-wrapper.py enforces clang-12 warning whitelist
+          # and hard-fails benign GCC 11 warnings (e.g. dtask.h:61). Disable it.
+          rm -f "$KDIR/scripts/gcc-wrapper.py"
           head -5 "$KDIR/Makefile"
 
       - name: Configure PREEMPT_RT kernel
