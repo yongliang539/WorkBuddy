@@ -1,5 +1,5 @@
 === BUILD DIAGNOSTICS ===
-date: Thu Dec 24 06:08:15 UTC 2026
+date: Thu Dec 24 06:23:10 UTC 2026
 === KEY CONFIG ===
 CONFIG_NO_HZ_FULL=y
 CONFIG_PREEMPT_RT=y
@@ -159,21 +159,6 @@ CONFIG_HZ_1000=y
   LD [M]  drivers/media/tuners/xc4000.ko
   LD [M]  drivers/media/tuners/xc5000.ko
 === IGH BUILD LOG (tail 150) ===
-make[3]: Nothing to be done for 'install-data-am'.
-make[3]: Leaving directory '/home/runner/work/WorkBuddy/WorkBuddy/ethercat/devices/igb'
-make[2]: Leaving directory '/home/runner/work/WorkBuddy/WorkBuddy/ethercat/devices/igb'
-Making install in igc
-make[2]: Entering directory '/home/runner/work/WorkBuddy/WorkBuddy/ethercat/devices/igc'
-make[3]: Entering directory '/home/runner/work/WorkBuddy/WorkBuddy/ethercat/devices/igc'
-make[3]: Nothing to be done for 'install-exec-am'.
-make[3]: Nothing to be done for 'install-data-am'.
-make[3]: Leaving directory '/home/runner/work/WorkBuddy/WorkBuddy/ethercat/devices/igc'
-make[2]: Leaving directory '/home/runner/work/WorkBuddy/WorkBuddy/ethercat/devices/igc'
-Making install in r8169
-make[2]: Entering directory '/home/runner/work/WorkBuddy/WorkBuddy/ethercat/devices/r8169'
-make[3]: Entering directory '/home/runner/work/WorkBuddy/WorkBuddy/ethercat/devices/r8169'
-make[3]: Nothing to be done for 'install-exec-am'.
-make[3]: Nothing to be done for 'install-data-am'.
 make[3]: Leaving directory '/home/runner/work/WorkBuddy/WorkBuddy/ethercat/devices/r8169'
 make[2]: Leaving directory '/home/runner/work/WorkBuddy/WorkBuddy/ethercat/devices/r8169'
 Making install in stmmac
@@ -304,8 +289,23 @@ make: Leaving directory '/home/runner/work/WorkBuddy/WorkBuddy/sdk/kernel/linux-
 make: Entering directory '/home/runner/work/WorkBuddy/WorkBuddy/sdk/kernel/linux-5.10-rt'
   CC [M]  /home/runner/work/WorkBuddy/WorkBuddy/ethercat/devices/generic.o
   LD [M]  /home/runner/work/WorkBuddy/WorkBuddy/ethercat/devices/ec_generic.o
+WARNING: Symbol version dump "/home/runner/work/WorkBuddy/WorkBuddy/ethercat/Module.symvers" is missing.
+         Modules may not have dependencies or modversions.
   MODPOST /home/runner/work/WorkBuddy/WorkBuddy/ethercat/devices/Module.symvers
-/home/runner/work/WorkBuddy/WorkBuddy/ethercat/: Is a directory
-make[1]: *** [scripts/Makefile.modpost:169: /home/runner/work/WorkBuddy/WorkBuddy/ethercat/devices/Module.symvers] Error 1
-make: *** [Makefile:1819: modules] Error 2
+  CC [M]  /home/runner/work/WorkBuddy/WorkBuddy/ethercat/devices/ec_generic.mod.o
+  LD [M]  /home/runner/work/WorkBuddy/WorkBuddy/ethercat/devices/ec_generic.ko
 make: Leaving directory '/home/runner/work/WorkBuddy/WorkBuddy/sdk/kernel/linux-5.10-rt'
+/home/runner/work/WorkBuddy/WorkBuddy/stage/etc/init.d/ethercat
+/home/runner/work/WorkBuddy/WorkBuddy/stage/etc/sysconfig/ethercat
+/home/runner/work/WorkBuddy/WorkBuddy/stage/lib/modules/5.10.110-rt53/kernel/drivers/ethercat
+/home/runner/work/WorkBuddy/WorkBuddy/stage/lib/modules/5.10.110-rt53/kernel/drivers/ethercat/ec_generic.ko
+/home/runner/work/WorkBuddy/WorkBuddy/stage/lib/modules/5.10.110-rt53/kernel/drivers/ethercat/ec_master.ko
+/home/runner/work/WorkBuddy/WorkBuddy/stage/usr/bin/ethercat
+/home/runner/work/WorkBuddy/WorkBuddy/stage/usr/lib/cmake/ethercat
+/home/runner/work/WorkBuddy/WorkBuddy/stage/usr/lib/libethercat.a
+/home/runner/work/WorkBuddy/WorkBuddy/stage/usr/lib/libethercat.la
+/home/runner/work/WorkBuddy/WorkBuddy/stage/usr/lib/libethercat.so
+/home/runner/work/WorkBuddy/WorkBuddy/stage/usr/lib/libethercat.so.1
+/home/runner/work/WorkBuddy/WorkBuddy/stage/usr/lib/libethercat.so.1.2.0
+/home/runner/work/WorkBuddy/WorkBuddy/stage/usr/lib/pkgconfig/libethercat.pc
+/home/runner/work/WorkBuddy/WorkBuddy/stage/usr/share/bash-completion/completions/ethercat
