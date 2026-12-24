@@ -1,6 +1,9 @@
 name: Build RK3588 PREEMPT_RT + IgH EtherCAT
 
 on:
+  push:
+    branches: [rk3588-ethercat-build]
+    paths: ['.github/workflows/build-rt-igh.yml']
   workflow_dispatch:
 
 permissions:
@@ -90,7 +93,7 @@ jobs:
           MODDIR="$GITHUB_WORKSPACE/stage/lib/modules/$KREL/kernel/drivers/ethercat"
           mkdir -p "$MODDIR"
           cp master/ec_master.ko devices/ec_generic.ko "$MODDIR/"
-          find "$GITHUB_WORKSPACE/stage" -name 'ec_*.ko' -o -name 'ethercat' -o -name 'libethercat*' | sort
+          find "$GITHUB_WORKSPACE/stage" \( -name 'ec_*.ko' -o -name 'ethercat' -o -name 'libethercat*' \) | sort
 
       - name: Package and publish
         run: |
