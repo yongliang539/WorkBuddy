@@ -1,0 +1,64 @@
+name: Split flash image into verified chunks
+
+on:
+  push:
+    branches: [rk3588-ethercat-build]
+    paths: ['.github/workflows/split-release.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  split:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: rk3588-ethercat-build
+
+      - name: Download full asset and verify SHA256
+        shell: bash
+        run: |
+          set -e
+          URL='https://github.com/yongliang539/WorkBuddy/releases/download/tb-rk3588x0-ethercat-rt/TB-RK3588X0-EtherCAT-RT-update.img.zst'
+          curl -fL --retry 8 --retry-delay 5 --connect-timeout 30 --max-time 1800 \
+            -o update.img.zst "$URL"
+          ls -lh update.img.zst
+          echo '31c822765d395a9baf8eb1034330fd755143c04b68af613f66d7b8a66173a114  update.img.zst' | sha256sum -c -
+          stat -c 'verified size: %s' update.img.zst
+
+      - name: Split into 200 MiB chunks with checksums
+        shell: bash
+        run: |
+          set -e
+          mkdir -p chunk
+          split -b 200M -d -a 2 update.img.zst \
+            chunk/TB-RK3588X0-EtherCAT-RT-update.img.zst.part
+          (cd chunk && sha256sum TB-RK3588X0-EtherCAT-RT-update.img.zst.part* > SHA256SUMS.txt)
+          echo '=== CHUNKS ==='
+          ls -lh chunk/
+          echo '=== SHA256SUMS ==='
+          cat chunk/SHA256SUMS.txt
+          cat > chunk/合并说明.txt <<'EOF'
+          TB-RK3588X0-EtherCAT-RT-update.img.zst 分卷合并说明
+          ==================================================
+          1. 下载全部 .part00 ~ .partNN 分卷及 SHA256SUMS.txt 到同一文件夹。
+          2. 校验每个分卷:  sha256sum -c SHA256SUMS.txt  (Windows 可用 certutil -hashfile <文件> SHA256)
+          3. 合并 (Windows CMD):
+             copy /b TB-RK3588X0-EtherCAT-RT-update.img.zst.part* update.img.zst
+             或使用随附的 merge_chunks.py / PowerShell 脚本
+          4. 校验合并结果 SHA256 必须等于:
+             31c822765d395a9baf8eb1034330fd755143c04b68af613f66d7b8a66173a114
+             大小必须等于 1645625435 字节。
+          5. 用 zstd -d update.img.zst 解压得到 update.img，再用 RKDevTool 升级固件。
+          EOF
+          sed -i 's/^          //' chunk/合并说明.txt
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: tb-rk3588x0-ethercat-rt
+          overwrite_files: true
+          files: chunk/*
+          fail_on_unmatched_files: true
